@@ -1,4 +1,4 @@
-/* Universal Reset (fixed selector) */
+/* Universal Reset */
 * {
   margin: 0;
   padding: 0;
@@ -56,11 +56,11 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
-/* Top-right Replay Button */
+/* Bottom-right Replay Button */
 #replayBtn {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  bottom: 18px;
+  right: 18px;
   z-index: 12;
   padding: 8px 18px;
   border: 1px solid rgba(255, 224, 150, 0.45);
@@ -112,10 +112,10 @@ input:focus-visible {
   transform: translateY(0);
 }
 
-/* Stage 1: Welcome Overlay (Preserves original bottom-center placement) */
+/* Stage 1: Welcome Overlay lowered to the bottom */
 #stage-welcome {
   align-items: flex-end;
-  padding-bottom: clamp(68px, 11vh, 108px);
+  padding-bottom: 62px;
 }
 
 .overlay {
@@ -585,10 +585,10 @@ input:focus-visible {
 /* Mobile Responsive */
 @media (max-width: 560px) {
   #replayBtn {
-    top: 14px;
+    bottom: 58px;
     right: 14px;
-    padding: 7px 14px;
-    font-size: 0.82rem;
+    padding: 6px 14px;
+    font-size: 0.8rem;
   }
 
   .stage {
@@ -596,7 +596,7 @@ input:focus-visible {
   }
 
   #stage-welcome {
-    padding-bottom: 72px;
+    padding-bottom: 64px;
   }
 
   .cta-btn {
