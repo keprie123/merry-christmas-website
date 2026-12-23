@@ -26,6 +26,8 @@
     }
   };
 
+  const STORAGE_KEY = 'merry_christmas_custom_greeting_v1';
+
   // --- DOM References ---
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
@@ -55,12 +57,149 @@
   const whatsappShareBtn = document.getElementById('whatsappShareBtn');
   const shareToast = document.getElementById('shareToast');
 
-  // Apply configured copy
-  greetingEl.textContent = SITE_CONFIG.welcome.greeting;
-  subtitleEl.textContent = SITE_CONFIG.welcome.subtitle;
-  fromLineEl.textContent = SITE_CONFIG.welcome.fromLine;
-  cardHeadingEl.textContent = SITE_CONFIG.card.title;
-  cardSignatureEl.textContent = SITE_CONFIG.card.signature;
+  // --- Customization Modal References ---
+  const customizationBtn = document.getElementById('customizationBtn');
+  const customizationModal = document.getElementById('customizationModal');
+  const modalCloseX = document.getElementById('modalCloseX');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  const modalSaveBtn = document.getElementById('modalSaveBtn');
+  const modalPreviewBtn = document.getElementById('modalPreviewBtn');
+  const modalResetBtn = document.getElementById('modalResetBtn');
+  const inputName = document.getElementById('inputName');
+  const inputMessage = document.getElementById('inputMessage');
+  const nameCounter = document.getElementById('nameCounter');
+  const messageCounter = document.getElementById('messageCounter');
+  const modalFeedback = document.getElementById('modalFeedback');
+
+  // Current active greeting state
+  const DEFAULT_NAME = 'Pretso Lomi';
+  const DEFAULT_MESSAGE = SITE_CONFIG.welcome.subtitle;
+  let activeName = DEFAULT_NAME;
+  let activeMessage = DEFAULT_MESSAGE;
+  let feedbackTimer = null;
+
+  // --- Personalization Helpers (safe textContent + localStorage) ---
+  function loadSavedGreeting() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.name === 'string' && parsed.name.trim()) {
+        activeName = parsed.name.trim().slice(0, 50);
+      }
+      if (parsed && typeof parsed.message === 'string' && parsed.message.trim()) {
+        activeMessage = parsed.message.trim().slice(0, 200);
+      }
+    } catch {
+      // Ignore malformed storage data
+    }
+  }
+
+  function applyGreeting(name, message, animate = false) {
+    const cleanName = (name || DEFAULT_NAME).trim().slice(0, 50);
+    const cleanMessage = (message || DEFAULT_MESSAGE).trim().slice(0, 200);
+    const signatureText = `— From ${cleanName}`;
+
+    greetingEl.textContent = SITE_CONFIG.welcome.greeting;
+    subtitleEl.textContent = cleanMessage;
+    fromLineEl.textContent = signatureText;
+    cardHeadingEl.textContent = SITE_CONFIG.card.title;
+    cardSignatureEl.textContent = signatureText;
+
+    if (animate) {
+      [subtitleEl, fromLineEl].forEach((el) => {
+        el.classList.remove('greeting-flash');
+        void el.offsetWidth; // Restart CSS animation cleanly
+        el.classList.add('greeting-flash');
+      });
+    }
+  }
+
+  function updateCounters() {
+    nameCounter.textContent = `${inputName.value.length}/50`;
+    messageCounter.textContent = `${inputMessage.value.length}/200`;
+  }
+
+  function showModalFeedback(text) {
+    modalFeedback.textContent = text;
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => {
+      modalFeedback.textContent = '';
+    }, 2600);
+  }
+
+  function openModal() {
+    inputName.value = activeName;
+    inputMessage.value = activeMessage;
+    updateCounters();
+    modalFeedback.textContent = '';
+
+    customizationModal.classList.add('is-open');
+    customizationModal.setAttribute('aria-hidden', 'false');
+    customizationBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('modal-open');
+
+    setTimeout(() => {
+      inputName.focus({ preventScroll: true });
+    }, 80);
+  }
+
+  function closeModal() {
+    customizationModal.classList.remove('is-open');
+    customizationModal.setAttribute('aria-hidden', 'true');
+    customizationBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('modal-open');
+    customizationBtn.focus({ preventScroll: true });
+  }
+
+  function handleSaveCustomization() {
+    const nextName = inputName.value.trim() || DEFAULT_NAME;
+    const nextMessage = inputMessage.value.trim() || DEFAULT_MESSAGE;
+
+    activeName = nextName.slice(0, 50);
+    activeMessage = nextMessage.slice(0, 200);
+
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ name: activeName, message: activeMessage })
+      );
+    } catch {
+      // Storage may be blocked in private browsing
+    }
+
+    applyGreeting(activeName, activeMessage, true);
+    showModalFeedback('Greeting saved!');
+    setTimeout(closeModal, 550);
+  }
+
+  function handlePreviewCustomization() {
+    const previewName = inputName.value.trim() || DEFAULT_NAME;
+    const previewMessage = inputMessage.value.trim() || DEFAULT_MESSAGE;
+    applyGreeting(previewName, previewMessage, true);
+    showModalFeedback('Preview applied behind this window');
+  }
+
+  function handleResetCustomization() {
+    activeName = DEFAULT_NAME;
+    activeMessage = DEFAULT_MESSAGE;
+    inputName.value = DEFAULT_NAME;
+    inputMessage.value = DEFAULT_MESSAGE;
+    updateCounters();
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+
+    applyGreeting(activeName, activeMessage, true);
+    showModalFeedback('Reset to default greeting');
+  }
+
+  // Initialize saved greeting before first paint
+  loadSavedGreeting();
+  applyGreeting(activeName, activeMessage, false);
 
   // --- Reduced Motion Check ---
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -97,7 +236,7 @@
   window.addEventListener('resize', handleResize);
 
   // --- Animation State ---
-  let phase = 'comet'; // 'comet' -> 'tree' -> 'celebrate'
+  let phase = 'comet';
   let startTime = performance.now();
   let rotation = 0;
   let treeRevealProgress = 0;
@@ -105,7 +244,7 @@
   let rafId = null;
   let isPageHidden = document.hidden;
 
-  let currentStage = 'welcome'; // 'welcome' | 'gift' | 'message'
+  let currentStage = 'welcome';
   let giftOpened = false;
   let cardTimers = [];
   let giftTimer = null;
@@ -132,12 +271,12 @@
     }
   }
 
-  // 2. Layered Snowfall (varied size, speed, depth)
+  // 2. Layered Snowfall
   function initSnow() {
     snow.length = 0;
     const count = Math.min(150, Math.floor((width * height) / 8500));
     for (let i = 0; i < count; i++) {
-      const depth = Math.random(); // 0 = far, 1 = near
+      const depth = Math.random();
       snow.push({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -151,7 +290,7 @@
     }
   }
 
-  // 3. Original 3D Spiral Particle Christmas Tree (Preserved & Enhanced)
+  // 3. 3D Spiral Particle Christmas Tree
   function initTree() {
     treeParticles.length = 0;
     const totalPoints = 480;
@@ -160,7 +299,7 @@
     const ornamentColors = ['#ff4d5a', '#ffd166', '#4cc9f0', '#ff9f1c', '#f72585'];
 
     for (let i = 0; i < totalPoints; i++) {
-      const t = i / totalPoints; // 0 (bottom) to 1 (top)
+      const t = i / totalPoints;
       const angle = t * Math.PI * 18;
       const radius = (1 - t) * maxRadius + (Math.random() - 0.5) * 10;
       const y = -t * treeHeight;
@@ -218,7 +357,6 @@
     }
   }
 
-  // Helper: Glowing 5-point Star on top of the tree
   function drawTopStar(cx, cy, outerR, innerR, alpha) {
     ctx.save();
     ctx.translate(cx, cy);
@@ -239,7 +377,6 @@
     ctx.restore();
   }
 
-  // --- Render Frame ---
   function drawScene(now) {
     const elapsed = (now - startTime) / 1000;
     ctx.clearRect(0, 0, width, height);
@@ -248,7 +385,6 @@
     const baseY = height * 0.72;
     const treeHeight = Math.min(height * 0.54, 450);
 
-    // 1. Background Stars
     for (const s of stars) {
       const twinkle = prefersReducedMotion
         ? 0.75
@@ -259,7 +395,6 @@
       ctx.fill();
     }
 
-    // 2. Intro Comet Phase (0s - 1.8s)
     if (phase === 'comet') {
       if (prefersReducedMotion) {
         phase = 'celebrate';
@@ -289,7 +424,6 @@
       }
     }
 
-    // Comet Trail
     for (let i = cometTrail.length - 1; i >= 0; i--) {
       const pt = cometTrail[i];
       pt.x += pt.vx;
@@ -310,7 +444,6 @@
       ctx.restore();
     }
 
-    // 3. 3D Spiral Particle Christmas Tree (slightly dimmed behind Stage 2/3 panels)
     if (phase === 'tree' || phase === 'celebrate') {
       if (prefersReducedMotion) {
         treeRevealProgress = 1;
@@ -324,7 +457,6 @@
 
       for (const pt of treeParticles) {
         if (pt.t > treeRevealProgress) continue;
-
         const angle = pt.angle + rotation;
         const x3d = Math.cos(angle) * pt.radius;
         const z3d = Math.sin(angle) * pt.radius;
@@ -372,7 +504,6 @@
       }
     }
 
-    // 4. Auto Fireworks during Welcome Celebration
     if (
       phase === 'celebrate' &&
       currentStage === 'welcome' &&
@@ -408,7 +539,6 @@
       ctx.restore();
     }
 
-    // 5. Layered Snowfall
     for (const flake of snow) {
       if (!prefersReducedMotion) {
         flake.y += flake.speedY;
@@ -450,11 +580,8 @@
 
   document.addEventListener('visibilitychange', () => {
     isPageHidden = document.hidden;
-    if (isPageHidden) {
-      stopLoop();
-    } else {
-      startLoop();
-    }
+    if (isPageHidden) stopLoop();
+    else startLoop();
   });
 
   reducedMotionQuery.addEventListener('change', (e) => {
@@ -540,7 +667,12 @@
     cardLinesEl.innerHTML = '';
     cardSignatureEl.classList.remove('card-signature--visible');
 
-    SITE_CONFIG.card.lines.forEach((text, index) => {
+    const linesToShow =
+      activeMessage !== DEFAULT_MESSAGE
+        ? [activeMessage, ...SITE_CONFIG.card.lines.slice(1)]
+        : SITE_CONFIG.card.lines;
+
+    linesToShow.forEach((text, index) => {
       const p = document.createElement('p');
       p.className = 'card-line';
       p.textContent = text;
@@ -561,7 +693,7 @@
     } else {
       const sigTimer = setTimeout(() => {
         cardSignatureEl.classList.add('card-signature--visible');
-      }, 250 + SITE_CONFIG.card.lines.length * 650 + 250);
+      }, 250 + linesToShow.length * 650 + 250);
       cardTimers.push(sigTimer);
     }
   }
@@ -687,6 +819,33 @@
   whatsappShareBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     updateWhatsAppHref();
+  });
+
+  // Customization Modal Events
+  customizationBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openModal();
+  });
+
+  modalCloseX.addEventListener('click', closeModal);
+  modalCloseBtn.addEventListener('click', closeModal);
+  modalSaveBtn.addEventListener('click', handleSaveCustomization);
+  modalPreviewBtn.addEventListener('click', handlePreviewCustomization);
+  modalResetBtn.addEventListener('click', handleResetCustomization);
+
+  inputName.addEventListener('input', updateCounters);
+  inputMessage.addEventListener('input', updateCounters);
+
+  customizationModal.addEventListener('click', (e) => {
+    if (e.target === customizationModal) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && customizationModal.classList.contains('is-open')) {
+      closeModal();
+    }
   });
 
   // --- Boot ---

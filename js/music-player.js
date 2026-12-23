@@ -14,45 +14,69 @@
     audioUrl: 'assets/audio/bells.mp3', // Used only in 'audio' mode
     youtubeVideoId: 'KbwIVRqOylk', // Your YouTube video ID
     loop: true,
-    defaultVolume: 0.5 // 0.0 to 1.0
+    defaultVolume: 0.5, // 0.0 to 1.0
+    startCollapsed: true // Starts as a compact circular music icon
   };
 
   const root = document.getElementById('music-player-root');
   if (!root || document.getElementById('christmas-music-player')) return;
 
+  const isYouTube = MUSIC_CONFIG.type === 'youtube';
+
   const playerEl = document.createElement('div');
   playerEl.id = 'christmas-music-player';
+  playerEl.className = MUSIC_CONFIG.startCollapsed ? 'cmp-collapsed' : '';
   playerEl.setAttribute('role', 'region');
   playerEl.setAttribute('aria-label', 'Background Christmas music player');
 
-  const isYouTube = MUSIC_CONFIG.type === 'youtube';
-
   playerEl.innerHTML = `
-    <div class="cmp-bar">
-      <button type="button" class="cmp-btn" id="cmpPlayBtn" aria-label="Play music" title="Play">▶</button>
-      <div class="cmp-track-info">
-        <span class="cmp-title" id="cmpTitle"></span>
-        <span class="cmp-status" id="cmpStatus" role="status" aria-live="polite">Tap play for music</span>
+    <button
+      type="button"
+      class="cmp-launcher"
+      id="cmpLauncherBtn"
+      aria-label="Open music player"
+      aria-expanded="${MUSIC_CONFIG.startCollapsed ? 'false' : 'true'}"
+      title="Christmas Music"
+    >🎵</button>
+
+    <button
+      type="button"
+      class="cmp-autoplay-prompt"
+      id="cmpAutoplayPrompt"
+      hidden
+    >Enable Christmas music ✨</button>
+
+    <div class="cmp-panel" id="cmpPanel">
+      <div class="cmp-bar">
+        <button type="button" class="cmp-btn" id="cmpPlayBtn" aria-label="Play music" title="Play">▶</button>
+        <div class="cmp-track-info">
+          <span class="cmp-title" id="cmpTitle"></span>
+          <span class="cmp-status" id="cmpStatus" role="status" aria-live="polite">Loading...</span>
+        </div>
+        <div class="cmp-volume-wrap">
+          <button type="button" class="cmp-btn" id="cmpMuteBtn" aria-label="Mute music" title="Mute">🔊</button>
+          <input
+            type="range"
+            class="cmp-volume"
+            id="cmpVolume"
+            min="0"
+            max="100"
+            value="${Math.round(MUSIC_CONFIG.defaultVolume * 100)}"
+            aria-label="Music volume"
+          />
+          ${isYouTube ? '<button type="button" class="cmp-btn cmp-yt-toggle" id="cmpVideoToggle" aria-expanded="false" aria-label="Show YouTube player" title="Toggle YouTube player">📺</button>' : ''}
+          <button type="button" class="cmp-btn" id="cmpCollapseBtn" aria-label="Collapse music player" title="Collapse">❯</button>
+        </div>
       </div>
-      <div class="cmp-volume-wrap">
-        <button type="button" class="cmp-btn" id="cmpMuteBtn" aria-label="Mute music" title="Mute">🔊</button>
-        <input
-          type="range"
-          class="cmp-volume"
-          id="cmpVolume"
-          min="0"
-          max="100"
-          value="${Math.round(MUSIC_CONFIG.defaultVolume * 100)}"
-          aria-label="Music volume"
-        />
-        ${isYouTube ? '<button type="button" class="cmp-btn cmp-yt-toggle" id="cmpVideoToggle" aria-expanded="false" aria-label="Show YouTube player" title="Toggle YouTube player">📺</button>' : ''}
-      </div>
+      ${isYouTube ? '<div class="cmp-yt-host cmp-yt-collapsed" id="cmpYtHost"><div id="cmpYouTubeFrame"></div></div>' : ''}
     </div>
-    ${isYouTube ? '<div class="cmp-yt-host cmp-yt-collapsed" id="cmpYtHost"><div id="cmpYouTubeFrame"></div></div>' : ''}
   `;
 
   root.appendChild(playerEl);
 
+  const launcherBtn = document.getElementById('cmpLauncherBtn');
+  const collapseBtn = document.getElementById('cmpCollapseBtn');
+  const autoplayPrompt = document.getElementById('cmpAutoplayPrompt');
   const playBtn = document.getElementById('cmpPlayBtn');
   const muteBtn = document.getElementById('cmpMuteBtn');
   const volumeSlider = document.getElementById('cmpVolume');
@@ -71,6 +95,8 @@
   let ytReady = false;
   let pendingPlay = false;
   let ytLoadTimer = null;
+  let autoplayHandled = false;
+  let hasUserInteracted = false;
 
   function setStatus(text, isError = false) {
     statusEl.textContent = text;
@@ -81,11 +107,17 @@
     playBtn.textContent = isPlaying ? '⏸' : '▶';
     playBtn.setAttribute('aria-label', isPlaying ? 'Pause music' : 'Play music');
     playBtn.setAttribute('title', isPlaying ? 'Pause' : 'Play');
+    launcherBtn.classList.toggle('cmp-is-playing', isPlaying);
 
     const showMuted = isMuted || currentVolume === 0;
     muteBtn.textContent = showMuted ? '🔇' : '🔊';
     muteBtn.setAttribute('aria-label', showMuted ? 'Unmute music' : 'Mute music');
     muteBtn.setAttribute('title', showMuted ? 'Unmute' : 'Mute');
+  }
+
+  function setCollapsed(collapsed) {
+    playerEl.classList.toggle('cmp-collapsed', collapsed);
+    launcherBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   }
 
   function setYouTubeVisible(visible) {
@@ -95,10 +127,60 @@
     videoToggleBtn.setAttribute('aria-label', visible ? 'Hide YouTube player' : 'Show YouTube player');
   }
 
-  // Prevent player clicks from bubbling to canvas fireworks
+  function showAutoplayPrompt() {
+    if (!isPlaying && !autoplayHandled) {
+      autoplayPrompt.hidden = false;
+      setStatus('Tap play for music');
+    }
+  }
+
+  function hideAutoplayPrompt() {
+    autoplayPrompt.hidden = true;
+    autoplayHandled = true;
+  }
+
+  // Prevent player clicks from launching fireworks on the canvas
   ['click', 'pointerdown', 'touchstart'].forEach((evt) => {
     playerEl.addEventListener(evt, (e) => e.stopPropagation());
   });
+
+  // Start playback on the visitor's first interaction if autoplay was blocked
+  function handleFirstInteraction() {
+    if (hasUserInteracted) return;
+    hasUserInteracted = true;
+    if (!isPlaying) {
+      attemptPlay();
+    }
+    document.removeEventListener('pointerdown', handleFirstInteraction);
+    document.removeEventListener('keydown', handleFirstInteraction);
+  }
+
+  document.addEventListener('pointerdown', handleFirstInteraction, { once: true });
+  document.addEventListener('keydown', handleFirstInteraction, { once: true });
+
+  function attemptPlay() {
+    if (isYouTube) {
+      if (!ytReady) {
+        pendingPlay = true;
+        return;
+      }
+      try {
+        ytPlayer.playVideo();
+      } catch {
+        showAutoplayPrompt();
+      }
+      return;
+    }
+
+    if (!audioEl) return;
+    audioEl.play().then(() => {
+      hideAutoplayPrompt();
+    }).catch(() => {
+      isPlaying = false;
+      showAutoplayPrompt();
+      updateButtons();
+    });
+  }
 
   // --- Mode 1: Direct HTML5 Audio ---
   function initAudioMode() {
@@ -111,11 +193,12 @@
     audioEl = new Audio();
     audioEl.src = MUSIC_CONFIG.audioUrl;
     audioEl.loop = Boolean(MUSIC_CONFIG.loop);
-    audioEl.preload = 'none';
+    audioEl.preload = 'metadata';
     audioEl.volume = currentVolume;
 
     audioEl.addEventListener('playing', () => {
       isPlaying = true;
+      hideAutoplayPrompt();
       setStatus('Playing');
       updateButtons();
     });
@@ -133,6 +216,9 @@
       setStatus('Audio failed to load', true);
       updateButtons();
     });
+
+    // Attempt autoplay gracefully
+    attemptPlay();
   }
 
   // --- Mode 2: Official YouTube IFrame Player API ---
@@ -159,7 +245,7 @@
       return;
     }
 
-    setStatus('Tap play for music');
+    setStatus('Loading YouTube...');
 
     const previousReady = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -194,7 +280,7 @@
       width: '240',
       videoId: MUSIC_CONFIG.youtubeVideoId,
       playerVars: {
-        autoplay: 0,
+        autoplay: 1, // Attempt autoplay where allowed
         controls: 1,
         modestbranding: 1,
         playsinline: 1,
@@ -208,16 +294,22 @@
           ytReady = true;
           ytPlayer.setVolume(Math.round(currentVolume * 100));
           if (isMuted) ytPlayer.mute();
+
           if (pendingPlay) {
             pendingPlay = false;
-            setYouTubeVisible(true);
-            ytPlayer.playVideo();
+            attemptPlay();
+          } else {
+            // Check shortly after ready if browser blocked autoplay
+            setTimeout(() => {
+              if (!isPlaying) showAutoplayPrompt();
+            }, 900);
           }
         },
         onStateChange: (event) => {
           const YTState = window.YT.PlayerState;
           if (event.data === YTState.PLAYING) {
             isPlaying = true;
+            hideAutoplayPrompt();
             setStatus('Playing');
             updateButtons();
           } else if (event.data === YTState.PAUSED) {
@@ -243,6 +335,7 @@
 
   // --- Shared Controls ---
   function togglePlay() {
+    hideAutoplayPrompt();
     if (isYouTube) {
       if (!ytReady) {
         pendingPlay = true;
@@ -253,7 +346,6 @@
         ytPlayer.pauseVideo();
       } else {
         setStatus('Starting...');
-        setYouTubeVisible(true);
         ytPlayer.playVideo();
       }
       return;
@@ -297,6 +389,21 @@
     }
     updateButtons();
   }
+
+  // Events
+  launcherBtn.addEventListener('click', () => {
+    setCollapsed(false);
+    hideAutoplayPrompt();
+  });
+
+  collapseBtn.addEventListener('click', () => {
+    setCollapsed(true);
+  });
+
+  autoplayPrompt.addEventListener('click', () => {
+    setCollapsed(false);
+    togglePlay();
+  });
 
   playBtn.addEventListener('click', togglePlay);
   muteBtn.addEventListener('click', toggleMute);

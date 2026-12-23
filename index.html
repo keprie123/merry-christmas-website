@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Merry Christmas — A Little Surprise</title>
   <meta name="description" content="A midnight Christmas greeting with an animated tree, gift surprise, and warm New Year wishes." />
   <link rel="stylesheet" href="css/style.css" />
@@ -11,146 +11,104 @@
 <body>
   <canvas id="canvas" aria-hidden="true"></canvas>
 
-  <!-- Independent Floating Music Player -->
-  <div id="music-player-root"></div>
-
-  <!-- Top-right quick replay button (resets tree on Stage 1 or returns to start) -->
-  <button type="button" id="replayBtn" aria-label="Replay Christmas experience">Replay</button>
-
-  <main id="app" class="experience">
-    <!-- STAGE 1: WELCOME -->
-    <section
-      id="stage-welcome"
-      class="stage stage--active"
-      aria-labelledby="greeting"
+  <!-- Bottom-Left Floating Customization Pencil Button -->
+  <div class="customizer-container">
+    <button
+      type="button"
+      id="customizationBtn"
+      class="float-pencil-btn"
+      aria-haspopup="dialog"
+      aria-controls="customizationModal"
+      aria-expanded="false"
+      aria-label="Customize Your Christmas Greeting"
+      title="Customize Your Christmas Greeting"
     >
-      <div class="overlay">
-        <h1 id="greeting">Merry Christmas</h1>
-        <p id="subtitle">Wishing you warmth, joy, and a bright year ahead ✨</p>
-        <p id="fromLine">— From Pretso Lomi</p>
-
-        <div class="stage-actions">
-          <button
-            type="button"
-            id="discoverBtn"
-            class="cta-btn"
-            aria-label="Discover your Christmas surprise"
-          >
-            <span class="cta-icon" aria-hidden="true">🎁</span>
-            <span>Discover Your Christmas Surprise</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- STAGE 2: OPEN YOUR GIFT -->
-    <section
-      id="stage-gift"
-      class="stage"
-      aria-labelledby="giftHeading"
-      aria-hidden="true"
-    >
-      <div class="stage-panel gift-panel">
-        <p class="stage-kicker">Stage 2</p>
-        <h2 id="giftHeading" class="stage-heading">A little surprise is waiting for you...</h2>
-        <p class="stage-hint">Tap or press Enter on the gift box to open it</p>
-
-        <div class="gift-scene">
-          <div class="gift-glow" aria-hidden="true"></div>
-          <div class="gift-sparkles" id="giftSparkles" aria-hidden="true"></div>
-
-          <button
-            type="button"
-            id="giftBox"
-            class="gift-box"
-            aria-label="Open your Christmas gift"
-          >
-            <span class="gift-lid" aria-hidden="true">
-              <span class="gift-bow gift-bow--left"></span>
-              <span class="gift-bow gift-bow--right"></span>
-              <span class="gift-bow-knot"></span>
-              <span class="gift-lid-ribbon"></span>
-            </span>
-            <span class="gift-body" aria-hidden="true">
-              <span class="gift-ribbon-v"></span>
-              <span class="gift-ribbon-h"></span>
-            </span>
-          </button>
-        </div>
-
-        <button type="button" id="backFromGiftBtn" class="ghost-btn">
-          ← Back to Tree
-        </button>
-      </div>
-    </section>
-
-    <!-- STAGE 3: SPECIAL CHRISTMAS MESSAGE -->
-    <section
-      id="stage-message"
-      class="stage"
-      aria-labelledby="cardHeading"
-      aria-hidden="true"
-    >
-      <article class="greeting-card">
-        <div class="card-star" aria-hidden="true">✦</div>
-        <h2 id="cardHeading" class="card-title">Merry Christmas!</h2>
-
-        <div id="cardLines" class="card-lines" aria-live="polite"></div>
-
-        <p id="cardSignature" class="card-signature">— From Pretso Lomi</p>
-
-        <div class="card-actions">
-          <button type="button" id="replayExperienceBtn" class="cta-btn cta-btn--compact">
-            Replay Experience
-          </button>
-          <button type="button" id="backToWelcomeBtn" class="ghost-btn">
-            Return to Welcome
-          </button>
-        </div>
-      </article>
-    </section>
-  </main>
-
-  <!-- Subtle Sharing Bar -->
-  <footer class="share-bar" aria-label="Share this Christmas greeting">
-    <button type="button" id="copyLinkBtn" class="share-btn" aria-label="Copy website link">
-      <span aria-hidden="true">🔗</span>
-      <span>Copy Link</span>
+      <span class="pencil-icon" aria-hidden="true">✏️</span>
     </button>
-    <a
-      id="whatsappShareBtn"
-      class="share-btn share-btn--wa"
-      href="#"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Share on WhatsApp"
-    >
-      <span aria-hidden="true">💬</span>
-      <span>WhatsApp</span>
-    </a>
-    <span id="shareToast" class="share-toast" role="status" aria-live="polite"></span>
-  </footer>
+    <span class="tooltip-text" role="tooltip">Customize Your Christmas Greeting</span>
+  </div>
 
-  <script src="js/script.js"></script>
-  <script src="js/music-player.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Christmas — A Little Surprise</title>
-  <meta name="description" content="A midnight Christmas greeting with an animated tree, gift surprise, and warm New Year wishes." />
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/music-player.css" />
-</head>
-<body>
-  <canvas id="canvas" aria-hidden="true"></canvas>
+  <!-- Customization Popup Modal (Hidden by default) -->
+  <div
+    id="customizationModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    aria-hidden="true"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">
+          <span class="modal-title-icon" aria-hidden="true">✏️</span>
+          <span>Customize Your Christmas Greeting</span>
+        </h2>
+        <button
+          type="button"
+          id="modalCloseX"
+          class="modal-close-x"
+          aria-label="Close customization dialog"
+        >&times;</button>
+      </div>
 
-  <!-- Independent Floating Music Player -->
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="inputName" class="input-label">
+            <span aria-hidden="true">👤</span> Your Name
+          </label>
+          <input
+            type="text"
+            id="inputName"
+            class="modal-input"
+            maxlength="50"
+            placeholder="Alex"
+            autocomplete="name"
+          />
+          <span class="char-counter" id="nameCounter">0/50</span>
+        </div>
+
+        <div class="input-group">
+          <label for="inputMessage" class="input-label">
+            <span aria-hidden="true">💬</span> Your Christmas Message
+          </label>
+          <textarea
+            id="inputMessage"
+            class="modal-textarea"
+            maxlength="200"
+            rows="4"
+            placeholder="Wishing you a magical Christmas filled with happiness, love, and beautiful memories!"
+          ></textarea>
+          <span class="char-counter" id="messageCounter">0/200</span>
+        </div>
+
+        <p id="modalFeedback" class="modal-feedback" role="status" aria-live="polite"></p>
+
+        <div class="modal-divider" aria-hidden="true">
+          <span class="divider-snowflake">❄</span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="modalSaveBtn" class="modal-btn modal-btn--primary">
+            <span aria-hidden="true">💾</span> Save Changes
+          </button>
+          <button type="button" id="modalPreviewBtn" class="modal-btn modal-btn--secondary">
+            <span aria-hidden="true">▶</span> Preview Greeting
+          </button>
+          <button type="button" id="modalResetBtn" class="modal-btn modal-btn--secondary">
+            <span aria-hidden="true">↺</span> Reset to Default
+          </button>
+          <button type="button" id="modalCloseBtn" class="modal-btn modal-btn--ghost">
+            <span aria-hidden="true">✕</span> Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Independent Floating Music Player (Bottom-Right) -->
   <div id="music-player-root"></div>
 
-  <!-- Top-right quick replay button (resets tree on Stage 1 or returns to start) -->
+  <!-- Replay button (neatly positioned above the bottom-right music player) -->
   <button type="button" id="replayBtn" aria-label="Replay Christmas experience">Replay</button>
 
   <main id="app" class="experience">

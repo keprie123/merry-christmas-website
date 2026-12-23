@@ -1,14 +1,13 @@
-/* Floating Music Player - Scoped to #christmas-music-player */
+/* Floating Music Player - Bottom-Right Corner, Collapsible */
 #christmas-music-player {
   position: fixed;
-  bottom: 18px;
-  left: 18px;
-  z-index: 12;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  z-index: 16;
   display: flex;
-  flex-direction: column-reverse; /* Opens YouTube mini-player upward above the bar */
-  align-items: flex-start;
+  flex-direction: column-reverse;
+  align-items: flex-end;
   gap: 8px;
-  max-width: min(360px, calc(100vw - 125px));
   font-family: 'Georgia', 'Times New Roman', serif;
   color: #ffe8b0;
   cursor: default;
@@ -18,22 +17,77 @@
   box-sizing: border-box;
 }
 
+/* Collapsed floating circular icon button */
+.cmp-launcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 224, 150, 0.5);
+  background: rgba(10, 20, 40, 0.76);
+  color: #ffe8b0;
+  font-size: 1.08rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 215, 110, 0.16);
+  transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cmp-launcher:hover {
+  background: rgba(16, 30, 58, 0.9);
+  border-color: #ffd97d;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 110, 0.36);
+  transform: scale(1.06);
+}
+
+.cmp-launcher.cmp-is-playing {
+  animation: cmpPulse 2.4s ease-in-out infinite;
+}
+
+/* Expanded glassmorphic bar */
+.cmp-panel {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+  transform-origin: bottom right;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+}
+
+#christmas-music-player.cmp-collapsed .cmp-panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.86) translateY(8px);
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+#christmas-music-player:not(.cmp-collapsed) .cmp-launcher {
+  display: none;
+}
+
 .cmp-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  background: rgba(10, 20, 40, 0.68);
-  border: 1px solid rgba(255, 224, 150, 0.45);
+  gap: 8px;
+  padding: 8px 12px;
+  max-width: min(350px, calc(100vw - 32px));
+  background: rgba(10, 20, 40, 0.78);
+  border: 1px solid rgba(255, 224, 150, 0.48);
   border-radius: 999px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.38), 0 0 14px rgba(255, 215, 110, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 215, 110, 0.16);
   transition: border-color 0.25s ease, background 0.25s ease;
 }
 
 .cmp-bar:hover {
-  background: rgba(12, 24, 48, 0.84);
+  background: rgba(12, 24, 48, 0.88);
   border-color: rgba(255, 224, 150, 0.82);
 }
 
@@ -59,7 +113,9 @@
   transform: scale(1.06);
 }
 
-.cmp-btn:focus-visible {
+.cmp-btn:focus-visible,
+.cmp-launcher:focus-visible,
+.cmp-volume:focus-visible {
   outline: 2px solid #ffd97d;
   outline-offset: 2px;
 }
@@ -88,7 +144,7 @@
 
 .cmp-status {
   font-size: 0.68rem;
-  color: rgba(235, 240, 255, 0.74);
+  color: rgba(235, 240, 255, 0.78);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -106,7 +162,7 @@
 }
 
 .cmp-volume {
-  width: 62px;
+  width: 58px;
   height: 4px;
   -webkit-appearance: none;
   appearance: none;
@@ -114,11 +170,6 @@
   border-radius: 999px;
   outline: none;
   cursor: pointer;
-}
-
-.cmp-volume:focus-visible {
-  outline: 2px solid #ffd97d;
-  outline-offset: 3px;
 }
 
 .cmp-volume::-webkit-slider-thumb {
@@ -141,16 +192,15 @@
   box-shadow: 0 0 6px rgba(255, 215, 110, 0.8);
 }
 
-/* Visible YouTube mini-embed panel */
+/* YouTube mini-embed panel */
 .cmp-yt-host {
   width: 240px;
   height: 135px;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(255, 224, 150, 0.35);
-  background: rgba(5, 10, 20, 0.9);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  background: rgba(5, 10, 20, 0.92);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
 }
 
 .cmp-yt-host.cmp-yt-collapsed {
@@ -164,27 +214,61 @@
   display: block;
 }
 
-.cmp-yt-toggle {
+/* Subtle autoplay prompt pill */
+.cmp-autoplay-prompt {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 150, 0.45);
+  background: rgba(10, 20, 40, 0.82);
+  color: #ffe8b0;
+  font-family: inherit;
   font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.25s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cmp-autoplay-prompt:hover {
+  border-color: #ffd97d;
+  transform: translateY(-1px);
+}
+
+.cmp-autoplay-prompt[hidden] {
+  display: none;
+}
+
+@keyframes cmpPulse {
+  0%, 100% { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 215, 110, 0.22); }
+  50% { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 215, 110, 0.55); }
 }
 
 /* Mobile responsiveness */
 @media (max-width: 560px) {
   #christmas-music-player {
-    bottom: 58px;
-    left: 14px;
-    max-width: calc(100vw - 108px);
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+
+  .cmp-launcher {
+    width: 40px;
+    height: 40px;
+    font-size: 0.98rem;
   }
 
   .cmp-bar {
     padding: 6px 10px;
-    gap: 7px;
+    gap: 6px;
+    max-width: calc(100vw - 24px);
   }
 
   .cmp-btn {
     width: 28px;
     height: 28px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
   }
 
   .cmp-volume {
