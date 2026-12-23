@@ -5,48 +5,50 @@
    * ============================================================
    * MUSIC PLAYER CONFIGURATION — EDIT ONLY THIS SECTION
    * ============================================================
-   * type: 'audio'   -> Direct MP3, OGG, or WAV URL (or local file like 'assets/audio/bells.mp3')
-   * type: 'youtube' -> YouTube video ID (the part after v= in a YouTube URL)
+   * type: 'youtube' -> Official YouTube IFrame Player API
+   * type: 'audio'   -> Direct MP3, OGG, or WAV URL (or local file)
    */
-const MUSIC_CONFIG = {
-    type: 'youtube', // Switched to YouTube IFrame API
-    title: 'Christmas Music', // Change this to your song's exact title if you'd like
-    audioUrl: 'assets/audio/bells.mp3', // Ignored in 'youtube' mode
-    youtubeVideoId: 'KbwIVRqOylk', // Your video ID from ?v=KbwIVRqOylk
+  const MUSIC_CONFIG = {
+    type: 'youtube',
+    title: 'Christmas Music',
+    audioUrl: 'assets/audio/bells.mp3', // Used only in 'audio' mode
+    youtubeVideoId: 'KbwIVRqOylk', // Your YouTube video ID
     loop: true,
     defaultVolume: 0.5 // 0.0 to 1.0
   };
 
   const root = document.getElementById('music-player-root');
-  if (!root) return;
+  if (!root || document.getElementById('christmas-music-player')) return;
 
-  // Build isolated UI
   const playerEl = document.createElement('div');
   playerEl.id = 'christmas-music-player';
   playerEl.setAttribute('role', 'region');
   playerEl.setAttribute('aria-label', 'Background Christmas music player');
 
+  const isYouTube = MUSIC_CONFIG.type === 'youtube';
+
   playerEl.innerHTML = `
-    <button type="button" class="cmp-btn" id="cmpPlayBtn" aria-label="Play music" title="Play">▶</button>
-    <div class="cmp-track-info">
-      <span class="cmp-title" id="cmpTitle"></span>
-      <span class="cmp-status" id="cmpStatus">Tap play for music</span>
+    <div class="cmp-bar">
+      <button type="button" class="cmp-btn" id="cmpPlayBtn" aria-label="Play music" title="Play">▶</button>
+      <div class="cmp-track-info">
+        <span class="cmp-title" id="cmpTitle"></span>
+        <span class="cmp-status" id="cmpStatus" role="status" aria-live="polite">Tap play for music</span>
+      </div>
+      <div class="cmp-volume-wrap">
+        <button type="button" class="cmp-btn" id="cmpMuteBtn" aria-label="Mute music" title="Mute">🔊</button>
+        <input
+          type="range"
+          class="cmp-volume"
+          id="cmpVolume"
+          min="0"
+          max="100"
+          value="${Math.round(MUSIC_CONFIG.defaultVolume * 100)}"
+          aria-label="Music volume"
+        />
+        ${isYouTube ? '<button type="button" class="cmp-btn cmp-yt-toggle" id="cmpVideoToggle" aria-expanded="false" aria-label="Show YouTube player" title="Toggle YouTube player">📺</button>' : ''}
+      </div>
     </div>
-    <div class="cmp-volume-wrap">
-      <button type="button" class="cmp-btn" id="cmpMuteBtn" aria-label="Mute music" title="Mute">🔊</button>
-      <input
-        type="range"
-        class="cmp-volume"
-        id="cmpVolume"
-        min="0"
-        max="100"
-        value="${Math.round(MUSIC_CONFIG.defaultVolume * 100)}"
-        aria-label="Volume"
-      />
-    </div>
-    <div class="cmp-yt-host" aria-hidden="true">
-      <div id="cmpYouTubeFrame"></div>
-    </div>
+    ${isYouTube ? '<div class="cmp-yt-host cmp-yt-collapsed" id="cmpYtHost"><div id="cmpYouTubeFrame"></div></div>' : ''}
   `;
 
   root.appendChild(playerEl);
@@ -56,6 +58,8 @@ const MUSIC_CONFIG = {
   const volumeSlider = document.getElementById('cmpVolume');
   const titleEl = document.getElementById('cmpTitle');
   const statusEl = document.getElementById('cmpStatus');
+  const ytHost = document.getElementById('cmpYtHost');
+  const videoToggleBtn = document.getElementById('cmpVideoToggle');
 
   titleEl.textContent = MUSIC_CONFIG.title || 'Christmas Music';
 
@@ -66,6 +70,7 @@ const MUSIC_CONFIG = {
   let ytPlayer = null;
   let ytReady = false;
   let pendingPlay = false;
+  let ytLoadTimer = null;
 
   function setStatus(text, isError = false) {
     statusEl.textContent = text;
@@ -83,12 +88,19 @@ const MUSIC_CONFIG = {
     muteBtn.setAttribute('title', showMuted ? 'Unmute' : 'Mute');
   }
 
-  // Prevent clicks inside player from launching fireworks on the canvas
+  function setYouTubeVisible(visible) {
+    if (!ytHost || !videoToggleBtn) return;
+    ytHost.classList.toggle('cmp-yt-collapsed', !visible);
+    videoToggleBtn.setAttribute('aria-expanded', visible ? 'true' : 'false');
+    videoToggleBtn.setAttribute('aria-label', visible ? 'Hide YouTube player' : 'Show YouTube player');
+  }
+
+  // Prevent player clicks from bubbling to canvas fireworks
   ['click', 'pointerdown', 'touchstart'].forEach((evt) => {
     playerEl.addEventListener(evt, (e) => e.stopPropagation());
   });
 
-  // --- Mode 1: Direct HTML5 Audio (MP3 / OGG / WAV) ---
+  // --- Mode 1: Direct HTML5 Audio ---
   function initAudioMode() {
     if (!MUSIC_CONFIG.audioUrl) {
       setStatus('No audio URL set', true);
@@ -99,7 +111,7 @@ const MUSIC_CONFIG = {
     audioEl = new Audio();
     audioEl.src = MUSIC_CONFIG.audioUrl;
     audioEl.loop = Boolean(MUSIC_CONFIG.loop);
-    audioEl.preload = 'none'; // Do not download or autoplay before user interaction
+    audioEl.preload = 'none';
     audioEl.volume = currentVolume;
 
     audioEl.addEventListener('playing', () => {
@@ -124,6 +136,22 @@ const MUSIC_CONFIG = {
   }
 
   // --- Mode 2: Official YouTube IFrame Player API ---
+  function getYouTubeErrorMessage(code) {
+    switch (code) {
+      case 2:
+        return 'Invalid video ID';
+      case 5:
+        return 'HTML5 player error';
+      case 100:
+        return 'Video unavailable or private';
+      case 101:
+      case 150:
+        return 'Embedding disabled on video';
+      default:
+        return 'YouTube playback error';
+    }
+  }
+
   function initYouTubeMode() {
     if (!MUSIC_CONFIG.youtubeVideoId) {
       setStatus('No YouTube ID set', true);
@@ -131,7 +159,7 @@ const MUSIC_CONFIG = {
       return;
     }
 
-    setStatus('Tap play to load');
+    setStatus('Tap play for music');
 
     const previousReady = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -145,21 +173,29 @@ const MUSIC_CONFIG = {
       const tag = document.createElement('script');
       tag.src = 'https://www.youtube.com/iframe_api';
       tag.async = true;
-      tag.onerror = () => setStatus('YouTube API blocked', true);
+      tag.onerror = () => {
+        clearTimeout(ytLoadTimer);
+        setStatus('YouTube API blocked', true);
+      };
       document.head.appendChild(tag);
+
+      ytLoadTimer = setTimeout(() => {
+        if (!ytReady) {
+          setStatus('YouTube took too long', true);
+        }
+      }, 12000);
     }
   }
 
   function createYouTubePlayer() {
+    if (ytPlayer) return;
     ytPlayer = new window.YT.Player('cmpYouTubeFrame', {
-      height: '1',
-      width: '1',
+      height: '135',
+      width: '240',
       videoId: MUSIC_CONFIG.youtubeVideoId,
       playerVars: {
         autoplay: 0,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
+        controls: 1,
         modestbranding: 1,
         playsinline: 1,
         rel: 0,
@@ -168,11 +204,13 @@ const MUSIC_CONFIG = {
       },
       events: {
         onReady: () => {
+          clearTimeout(ytLoadTimer);
           ytReady = true;
           ytPlayer.setVolume(Math.round(currentVolume * 100));
           if (isMuted) ytPlayer.mute();
           if (pendingPlay) {
             pendingPlay = false;
+            setYouTubeVisible(true);
             ytPlayer.playVideo();
           }
         },
@@ -186,6 +224,8 @@ const MUSIC_CONFIG = {
             isPlaying = false;
             setStatus('Paused');
             updateButtons();
+          } else if (event.data === YTState.BUFFERING) {
+            setStatus('Loading...');
           } else if (event.data === YTState.ENDED && !MUSIC_CONFIG.loop) {
             isPlaying = false;
             setStatus('Ended');
@@ -194,12 +234,7 @@ const MUSIC_CONFIG = {
         },
         onError: (event) => {
           isPlaying = false;
-          const code = event && event.data;
-          const msg =
-            code === 101 || code === 150
-              ? 'Video embedding disabled'
-              : 'YouTube playback error';
-          setStatus(msg, true);
+          setStatus(getYouTubeErrorMessage(event && event.data), true);
           updateButtons();
         }
       }
@@ -208,7 +243,7 @@ const MUSIC_CONFIG = {
 
   // --- Shared Controls ---
   function togglePlay() {
-    if (MUSIC_CONFIG.type === 'youtube') {
+    if (isYouTube) {
       if (!ytReady) {
         pendingPlay = true;
         setStatus('Loading YouTube...');
@@ -218,12 +253,12 @@ const MUSIC_CONFIG = {
         ytPlayer.pauseVideo();
       } else {
         setStatus('Starting...');
+        setYouTubeVisible(true);
         ytPlayer.playVideo();
       }
       return;
     }
 
-    // Audio mode
     if (!audioEl) return;
     if (isPlaying) {
       audioEl.pause();
@@ -231,7 +266,7 @@ const MUSIC_CONFIG = {
       setStatus('Loading...');
       audioEl.play().catch(() => {
         isPlaying = false;
-        setStatus('Playback failed — check file', true);
+        setStatus('Playback blocked or missing', true);
         updateButtons();
       });
     }
@@ -239,7 +274,7 @@ const MUSIC_CONFIG = {
 
   function toggleMute() {
     isMuted = !isMuted;
-    if (MUSIC_CONFIG.type === 'youtube' && ytReady) {
+    if (isYouTube && ytReady) {
       if (isMuted) ytPlayer.mute();
       else ytPlayer.unMute();
     } else if (audioEl) {
@@ -253,7 +288,7 @@ const MUSIC_CONFIG = {
     if (currentVolume > 0 && isMuted) {
       isMuted = false;
     }
-    if (MUSIC_CONFIG.type === 'youtube' && ytReady) {
+    if (isYouTube && ytReady) {
       ytPlayer.setVolume(Math.round(currentVolume * 100));
       if (!isMuted) ytPlayer.unMute();
     } else if (audioEl) {
@@ -267,7 +302,14 @@ const MUSIC_CONFIG = {
   muteBtn.addEventListener('click', toggleMute);
   volumeSlider.addEventListener('input', handleVolumeChange);
 
-  if (MUSIC_CONFIG.type === 'youtube') {
+  if (videoToggleBtn) {
+    videoToggleBtn.addEventListener('click', () => {
+      const isHidden = ytHost.classList.contains('cmp-yt-collapsed');
+      setYouTubeVisible(isHidden);
+    });
+  }
+
+  if (isYouTube) {
     initYouTubeMode();
   } else {
     initAudioMode();
