@@ -1,0 +1,158 @@
+/* Floating Music Player - Scoped to #christmas-music-player */
+#christmas-music-player {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  max-width: min(360px, calc(100vw - 125px));
+  background: rgba(10, 20, 40, 0.62);
+  border: 1px solid rgba(255, 224, 150, 0.45);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 215, 110, 0.12);
+  color: #ffe8b0;
+  font-family: 'Georgia', serif;
+  cursor: default;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+#christmas-music-player:hover {
+  background: rgba(12, 24, 48, 0.78);
+  border-color: rgba(255, 224, 150, 0.8);
+}
+
+#christmas-music-player * {
+  box-sizing: border-box;
+}
+
+.cmp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 224, 150, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 215, 110, 0.1);
+  color: #ffe8b0;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+}
+
+.cmp-btn:hover {
+  background: rgba(255, 215, 110, 0.25);
+  border-color: rgba(255, 224, 150, 0.85);
+  transform: scale(1.06);
+}
+
+.cmp-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cmp-track-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.cmp-title {
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: #fff6dc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmp-status {
+  font-size: 0.68rem;
+  color: rgba(235, 240, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmp-status.cmp-error {
+  color: #ff9e9e;
+}
+
+.cmp-volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cmp-volume {
+  width: 64px;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 224, 150, 0.28);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.cmp-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffd97d;
+  border: none;
+  box-shadow: 0 0 6px rgba(255, 215, 110, 0.8);
+}
+
+.cmp-volume::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffd97d;
+  border: none;
+  box-shadow: 0 0 6px rgba(255, 215, 110, 0.8);
+}
+
+/* Hidden container required by YouTube IFrame API */
+.cmp-yt-host {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  left: -9999px;
+  top: -9999px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 560px) {
+  #christmas-music-player {
+    top: 14px;
+    left: 14px;
+    padding: 6px 10px;
+    gap: 8px;
+    max-width: calc(100vw - 110px);
+  }
+
+  .cmp-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
+  }
+
+  .cmp-volume {
+    display: none; /* Keep mute toggle accessible while saving horizontal space on phones */
+  }
+}
