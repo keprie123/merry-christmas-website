@@ -15,7 +15,8 @@
     youtubeVideoId: 'KbwIVRqOylk',
     loop: true,
     defaultVolume: 0.5,
-    startCollapsed: true
+    startCollapsed: true,
+    attemptAutoplay: true // Tries autoplay; shows "Play music? [Allow]" if blocked
   };
 
   const root = document.getElementById('music-player-root');
@@ -44,7 +45,7 @@
         <button type="button" class="cmp-btn" id="cmpPlayBtn" aria-label="Play music" title="Play">▶</button>
         <div class="cmp-track-info">
           <span class="cmp-title" id="cmpTitle"></span>
-          <span class="cmp-status" id="cmpStatus" role="status" aria-live="polite">Tap play</span>
+          <span class="cmp-status" id="cmpStatus" role="status" aria-live="polite">Loading...</span>
         </div>
         <div class="cmp-volume-wrap">
           <button type="button" class="cmp-btn" id="cmpMuteBtn" aria-label="Mute music" title="Mute">🔊</button>
@@ -86,6 +87,8 @@
   let ytPlayer = null;
   let ytReady = false;
   let pendingPlay = false;
+  let userPausedManually = false;
+  let promptEl = null;
 
   function setStatus(text, isError = false) {
     statusEl.textContent = text;
@@ -114,6 +117,94 @@
     videoToggleBtn.setAttribute('aria-expanded', visible ? 'true' : 'false');
   }
 
+  // --- Permission Prompt UI ---
+  function showPermissionPrompt() {
+    if (promptEl || isPlaying || userPausedManually) return;
+    promptEl = document.createElement('div');
+    promptEl.className = 'cmp-permission-prompt';
+    promptEl.innerHTML = `
+      <span>🎵 Play music?</span>
+      <button type="button" class="cmp-permission-btn" id="cmpAllowBtn">Allow</button>
+      <button type="button" class="cmp-permission-close" id="cmpDismissBtn" aria-label="Dismiss">✕</button>
+    `;
+    playerEl.appendChild(promptEl);
+
+    document.getElementById('cmpAllowBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      userPausedManually = false;
+      hidePermissionPrompt();
+      tryPlay();
+    });
+
+    document.getElementById('cmpDismissBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      userPausedManually = true;
+      hidePermissionPrompt();
+    });
+  }
+
+  function hidePermissionPrompt() {
+    if (promptEl) {
+      promptEl.remove();
+      promptEl = null;
+    }
+  }
+
+  // Stop clicks inside the player from triggering background actions
+  ['click', 'pointerdown', 'touchstart'].forEach((evt) => {
+    playerEl.addEventListener(evt, (e) => e.stopPropagation());
+  });
+
+  // --- Attempt Autoplay + First-Interaction Unlock ---
+  function tryPlay() {
+    if (userPausedManually || isPlaying) return;
+
+    if (isYouTube) {
+      if (!ytReady) {
+        pendingPlay = true;
+        return;
+      }
+      try {
+        if (!isMuted) ytPlayer.unMute();
+        ytPlayer.setVolume(Math.round(currentVolume * 100));
+        ytPlayer.playVideo();
+      } catch {
+        showPermissionPrompt();
+      }
+      return;
+    }
+
+    if (!audioEl) return;
+    const playPromise = audioEl.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        setStatus('Tap play');
+        showPermissionPrompt();
+      });
+    }
+  }
+
+  function removeFirstInteractionListeners() {
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+      document.removeEventListener(evt, handleFirstInteraction, true);
+    });
+  }
+
+  function handleFirstInteraction() {
+    if (!MUSIC_CONFIG.attemptAutoplay || userPausedManually || isPlaying) {
+      removeFirstInteractionListeners();
+      return;
+    }
+    tryPlay();
+    if (isPlaying) removeFirstInteractionListeners();
+  }
+
+  if (MUSIC_CONFIG.attemptAutoplay) {
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+      document.addEventListener(evt, handleFirstInteraction, { capture: true, passive: true });
+    });
+  }
+
   // --- Mode 1: Direct HTML5 Audio ---
   function initAudioMode() {
     if (!MUSIC_CONFIG.audioUrl) {
@@ -125,11 +216,13 @@
     audioEl = new Audio();
     audioEl.src = MUSIC_CONFIG.audioUrl;
     audioEl.loop = Boolean(MUSIC_CONFIG.loop);
-    audioEl.preload = 'none';
+    audioEl.preload = 'auto';
     audioEl.volume = currentVolume;
 
     audioEl.addEventListener('playing', () => {
       isPlaying = true;
+      hidePermissionPrompt();
+      removeFirstInteractionListeners();
       setStatus('Playing');
       updateButtons();
     });
@@ -145,6 +238,12 @@
       setStatus('Audio unavailable', true);
       updateButtons();
     });
+
+    if (MUSIC_CONFIG.attemptAutoplay) {
+      tryPlay();
+    } else {
+      setStatus('Tap play');
+    }
   }
 
   // --- Mode 2: Official YouTube IFrame Player API ---
@@ -155,7 +254,7 @@
       return;
     }
 
-    setStatus('Tap play');
+    setStatus(MUSIC_CONFIG.attemptAutoplay ? 'Starting...' : 'Tap play');
 
     const previousReady = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
@@ -181,7 +280,7 @@
       width: '240',
       videoId: MUSIC_CONFIG.youtubeVideoId,
       playerVars: {
-        autoplay: 0,
+        autoplay: MUSIC_CONFIG.attemptAutoplay ? 1 : 0,
         controls: 1,
         modestbranding: 1,
         playsinline: 1,
@@ -194,15 +293,25 @@
           ytReady = true;
           ytPlayer.setVolume(Math.round(currentVolume * 100));
           if (isMuted) ytPlayer.mute();
-          if (pendingPlay) {
+
+          if (pendingPlay || MUSIC_CONFIG.attemptAutoplay) {
             pendingPlay = false;
-            ytPlayer.playVideo();
+            tryPlay();
+            // If browser blocked autoplay, show the Allow prompt
+            setTimeout(() => {
+              if (!isPlaying && !userPausedManually) {
+                setStatus('Tap play');
+                showPermissionPrompt();
+              }
+            }, 1200);
           }
         },
         onStateChange: (event) => {
           const YTState = window.YT.PlayerState;
           if (event.data === YTState.PLAYING) {
             isPlaying = true;
+            hidePermissionPrompt();
+            removeFirstInteractionListeners();
             setStatus('Playing');
             updateButtons();
           } else if (event.data === YTState.PAUSED) {
@@ -226,8 +335,9 @@
     });
   }
 
-  // --- Shared Controls (Manual User Interaction Only) ---
+  // --- Shared Controls ---
   function togglePlay() {
+    hidePermissionPrompt();
     if (isYouTube) {
       if (!ytReady) {
         pendingPlay = true;
@@ -235,8 +345,10 @@
         return;
       }
       if (isPlaying) {
+        userPausedManually = true;
         ytPlayer.pauseVideo();
       } else {
+        userPausedManually = false;
         setStatus('Starting...');
         ytPlayer.playVideo();
       }
@@ -245,14 +357,16 @@
 
     if (!audioEl) return;
     if (isPlaying) {
+      userPausedManually = true;
       audioEl.pause();
     } else {
+      userPausedManually = false;
       setStatus('Loading...');
       const playPromise = audioEl.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
           isPlaying = false;
-          setStatus('Tap play again or check audio', true);
+          setStatus('Tap play again', true);
           updateButtons();
         });
       }
@@ -283,7 +397,11 @@
     updateButtons();
   }
 
-  launcherBtn.addEventListener('click', () => setCollapsed(false));
+  launcherBtn.addEventListener('click', () => {
+    setCollapsed(false);
+    hidePermissionPrompt();
+    if (!isPlaying && !userPausedManually) tryPlay();
+  });
   collapseBtn.addEventListener('click', () => setCollapsed(true));
   playBtn.addEventListener('click', togglePlay);
   muteBtn.addEventListener('click', toggleMute);
