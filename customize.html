@@ -5,143 +5,228 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Customize Your Christmas Greeting</title>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/animation-controls.css" />
 </head>
 <body class="customize-body" data-theme="midnight-navy">
   <header class="editor-header">
     <div class="editor-header-inner">
       <a href="index.html" class="ghost-btn editor-back-btn">← Back to Greeting</a>
-      <h1 class="editor-title">✏️ Customize Your Christmas Greeting</h1>
+      <h1 class="editor-title">🎄 Christmas Animation & Greeting Editor</h1>
     </div>
   </header>
 
-  <main class="editor-container">
-    <p class="editor-notice">
-      Personalize your greeting below and click <strong>Save &amp; Share Christmas Greeting</strong>. You will be redirected immediately to your unique shareable URL that works on any device or browser.
-    </p>
-
-    <!-- Live Animation Preview -->
-    <section class="editor-card editor-preview-card" aria-label="Live Animation Preview">
-      <div class="preview-canvas-wrap">
-        <canvas id="previewCanvas" aria-hidden="true"></canvas>
-        <div class="preview-label" id="previewStyleLabel">Classic Christmas Tree</div>
-      </div>
-    </section>
-
-    <form id="editorForm" class="editor-grid" novalidate>
-      <!-- 1. Personalization -->
-      <section class="editor-card">
-        <h2 class="editor-section-title">1. Personalization</h2>
-
-        <div class="input-group">
-          <label for="inputName" class="input-label">Recipient Name *</label>
-          <input
-            type="text"
-            id="inputName"
-            class="modal-input"
-            maxlength="50"
-            placeholder="KEPRIE"
-            autocomplete="name"
-            required
-          />
-          <span class="char-counter" id="inputNameCounter">0/50</span>
-        </div>
-
-        <div class="input-group">
-          <label for="senderName" class="input-label">Sender Name *</label>
-          <input
-            type="text"
-            id="senderName"
-            class="modal-input"
-            maxlength="50"
-            placeholder="LOMI"
-            required
-          />
-          <span class="auto-sig-preview" id="autoSigPreview">Signature: With love, Keprie Lomi</span>
-        </div>
-
-        <div class="input-group">
-          <label for="greetingHeading" class="input-label">Christmas Greeting Heading</label>
-          <input type="text" id="greetingHeading" class="modal-input" maxlength="60" placeholder="Merry Christmas" />
-        </div>
-
-        <div class="input-group">
-          <label for="greetingSubtitle" class="input-label">Greeting Subtitle / Wish</label>
-          <textarea id="greetingSubtitle" class="modal-textarea" rows="2" maxlength="160"></textarea>
-        </div>
-
-        <div class="input-group">
-          <label for="mainMessage" class="input-label">Main Personalized Message</label>
-          <textarea id="mainMessage" class="modal-textarea" rows="3" maxlength="400" placeholder="Merry Christmas! Wishing you warmth, joy, and beautiful memories."></textarea>
-          <span class="char-counter" id="mainMessageCounter">0/400</span>
-        </div>
-      </section>
-
-      <!-- 2. Individual Surprise Gift Messages -->
-      <section class="editor-card">
-        <h2 class="editor-section-title">2. Surprise Gift Messages (3 Boxes)</h2>
-
-        <div class="input-group">
-          <label for="gift1Message" class="input-label">🎁 Gift 1 Message</label>
-          <textarea id="gift1Message" class="modal-textarea" rows="2" maxlength="200"></textarea>
-        </div>
-
-        <div class="input-group">
-          <label for="gift2Message" class="input-label">🎁 Gift 2 Message</label>
-          <textarea id="gift2Message" class="modal-textarea" rows="2" maxlength="200"></textarea>
-        </div>
-
-        <div class="input-group">
-          <label for="gift3Message" class="input-label">🎁 Gift 3 Message</label>
-          <textarea id="gift3Message" class="modal-textarea" rows="2" maxlength="200"></textarea>
-        </div>
-
-        <div class="input-group">
-          <label for="giftTitle" class="input-label">Gift Card Title</label>
-          <input type="text" id="giftTitle" class="modal-input" maxlength="70" />
-        </div>
-      </section>
-
-      <!-- 3. Themes & Animation Styles -->
-      <section class="editor-card editor-card--wide">
-        <h2 class="editor-section-title">3. Christmas Theme &amp; Animation Style</h2>
-
-        <div class="editor-two-col">
-          <div class="input-group">
-            <label for="animationStyle" class="input-label">Animation Style</label>
-            <select id="animationStyle" class="modal-input">
-              <option value="classic-tree">Classic Christmas Tree (Default)</option>
-              <option value="magical-snowfall">Magical Snowfall</option>
-              <option value="santas-arrival">Santa's Arrival</option>
-              <option value="christmas-lights">Christmas Lights</option>
-              <option value="gift-reveal">Gift Reveal</option>
-              <option value="snow-globe">Snow Globe</option>
-              <option value="golden-christmas">Golden Christmas</option>
-            </select>
-          </div>
+  <main class="editor-shell">
+    <div class="editor-workspace">
+      <!-- LEFT PANEL: Ordered Controls -->
+      <div class="editor-controls-panel">
+        <!-- 1. Christmas Theme & Animation Style -->
+        <section class="editor-card">
+          <h2 class="editor-section-title">1. Christmas Theme & Animation Style</h2>
+          <div id="presetCards" class="preset-grid" role="group" aria-label="Animation Styles"></div>
 
           <div class="input-group">
             <label for="themeSelect" class="input-label">Background Theme</label>
             <select id="themeSelect" class="modal-input">
               <option value="midnight-navy">Midnight Navy</option>
-              <option value="winter-pine">Winter Pine (Winter Wonderland)</option>
-              <option value="royal-burgundy">Royal Burgundy (Festive Celebration)</option>
-              <option value="champagne-gold">Champagne Gold (Elegant Christmas)</option>
+              <option value="winter-pine">Winter Pine</option>
+              <option value="royal-burgundy">Royal Burgundy</option>
+              <option value="champagne-gold">Champagne Gold</option>
             </select>
           </div>
+        </section>
+
+        <!-- 2. Animation Controls -->
+        <section class="editor-card">
+          <h2 class="editor-section-title">2. Animation Controls</h2>
+          <div class="toggle-grid">
+            <label class="toggle-switch"><span>Snowfall</span><input type="checkbox" id="toggleSnowfall" checked /></label>
+            <label class="toggle-switch"><span>Sparkle Particles</span><input type="checkbox" id="toggleParticles" checked /></label>
+            <label class="toggle-switch"><span>Christmas Tree Lights</span><input type="checkbox" id="toggleLights" checked /></label>
+            <label class="toggle-switch"><span>Confetti / Fireworks</span><input type="checkbox" id="toggleConfetti" checked /></label>
+          </div>
+
+          <div class="editor-two-col">
+            <div class="control-row">
+              <div class="control-label-line"><label for="snowSpeed">Snowfall Speed</label><span id="snowSpeedVal" class="control-value">1.00x</span></div>
+              <input type="range" id="snowSpeed" class="range-slider" min="0.3" max="2.2" step="0.05" value="1" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line"><label for="snowDensity">Snow Density</label><span id="snowDensityVal" class="control-value">1.00x</span></div>
+              <input type="range" id="snowDensity" class="range-slider" min="0.3" max="2.0" step="0.05" value="1" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line"><label for="snowSize">Snowflake Size</label><span id="snowSizeVal" class="control-value">1.00x</span></div>
+              <input type="range" id="snowSize" class="range-slider" min="0.5" max="1.8" step="0.05" value="1" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line"><label for="particleCount">Particle Count</label><span id="particleCountVal" class="control-value">1.00x</span></div>
+              <input type="range" id="particleCount" class="range-slider" min="0.4" max="1.8" step="0.05" value="1" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line"><label for="sparkleIntensity">Sparkle Intensity</label><span id="sparkleIntensityVal" class="control-value">0.90</span></div>
+              <input type="range" id="sparkleIntensity" class="range-slider" min="0.2" max="1.5" step="0.05" value="0.9" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line"><label for="lightBrightness">Light Brightness</label><span id="lightBrightnessVal" class="control-value">1.05x</span></div>
+              <input type="range" id="lightBrightness" class="range-slider" min="0.5" max="1.5" step="0.05" value="1.05" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line"><label for="twinkleSpeed">Twinkle Speed</label><span id="twinkleSpeedVal" class="control-value">0.90x</span></div>
+              <input type="range" id="twinkleSpeed" class="range-slider" min="0.3" max="2.2" step="0.05" value="0.9" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line"><label for="glowIntensity">Glow Intensity</label><span id="glowIntensityVal" class="control-value">1.00</span></div>
+              <input type="range" id="glowIntensity" class="range-slider" min="0.2" max="1.5" step="0.05" value="1" />
+            </div>
+          </div>
+
+          <div class="color-row">
+            <label class="color-picker-wrap"><span>Primary Light Color</span><input type="color" id="primaryColor" value="#ffd97d" /></label>
+            <label class="color-picker-wrap"><span>Accent Color</span><input type="color" id="secondaryColor" value="#ff5e6c" /></label>
+          </div>
+        </section>
+
+        <!-- 3. Greeting & Personalized Messages -->
+        <section class="editor-card">
+          <h2 class="editor-section-title">3. Christmas Greeting & Messages</h2>
+          <div class="editor-two-col">
+            <div class="input-group">
+              <label for="inputName" class="input-label">Recipient Name (Optional)</label>
+              <input type="text" id="inputName" class="modal-input" maxlength="50" placeholder="Keprie" />
+            </div>
+            <div class="input-group">
+              <label for="senderName" class="input-label">Sender Name</label>
+              <input type="text" id="senderName" class="modal-input" maxlength="50" placeholder="Keprie Lomi" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="greetingHeading" class="input-label">Heading</label>
+            <input type="text" id="greetingHeading" class="modal-input" maxlength="60" value="Merry Christmas" />
+          </div>
+          <div class="input-group">
+            <label for="greetingSubtitle" class="input-label">Subtitle</label>
+            <textarea id="greetingSubtitle" class="modal-textarea" rows="2" maxlength="160"></textarea>
+          </div>
+          <div class="input-group">
+            <label for="giftMessage" class="input-label">Surprise Gift Message</label>
+            <textarea id="giftMessage" class="modal-textarea" rows="3" maxlength="500"></textarea>
+          </div>
+        </section>
+
+        <!-- 4. Save, Preview & Reset -->
+        <section class="editor-card">
+          <h2 class="editor-section-title">4. Save, Preview & Reset</h2>
+          <p id="editorFeedback" class="editor-feedback" role="status" aria-live="polite"></p>
+          <div class="editor-actions">
+            <button type="button" id="saveChangesBtn" class="cta-btn cta-btn--compact">💾 Save Changes</button>
+            <button type="button" id="previewGreetingBtn" class="ghost-btn">▶ Open Main Site</button>
+            <button type="button" id="resetDefaultBtn" class="ghost-btn">↺ Reset to Default</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT PANEL: Live Preview -->
+      <aside class="editor-preview-panel" aria-label="Live Animation Preview">
+        <div class="preview-card">
+          <div class="preview-header">
+            <span>Live Website Preview</span>
+            <span id="previewStyleLabel" class="preview-badge">Magical Christmas Wonderland</span>
+          </div>
+          <div class="preview-stage">
+            <canvas id="previewCanvas"></canvas>
+            <div class="preview-overlay-text">
+              <div id="previewHeading" class="preview-greeting">Merry Christmas</div>
+              <div id="previewSubtitle" class="preview-subtitle">Wishing you warmth, joy, and a bright year ahead ✨</div>
+              <div id="previewFrom" class="preview-from">— From Keprie Lomi</div>
+            </div>
+          </div>
         </div>
-      </section>
-    </form>
-
-    <p id="editorFeedback" class="editor-feedback" role="status" aria-live="polite"></p>
-
-    <div class="editor-actions">
-      <button type="button" id="saveAndShareBtn" class="cta-btn">✨ Save &amp; Share Christmas Greeting</button>
-      <button type="button" id="resetDefaultBtn" class="ghost-btn">↺ Reset Fields</button>
+      </aside>
     </div>
   </main>
 
   <script src="js/config.js"></script>
   <script src="js/animations.js"></script>
-  <script src="js/customize.js"></script>
+  <script src="js/animation-settings.js"></script>
+  <script>
+    (() => {
+      const C = window.ChristmasConfig;
+      const cfg = C.loadConfig();
+
+      const canvas = document.getElementById('previewCanvas');
+      const themeSelect = document.getElementById('themeSelect');
+      const inputName = document.getElementById('inputName');
+      const senderName = document.getElementById('senderName');
+      const greetingHeading = document.getElementById('greetingHeading');
+      const greetingSubtitle = document.getElementById('greetingSubtitle');
+      const giftMessage = document.getElementById('giftMessage');
+      const feedback = document.getElementById('editorFeedback');
+
+      const previewHeading = document.getElementById('previewHeading');
+      const previewSubtitle = document.getElementById('previewSubtitle');
+      const previewFrom = document.getElementById('previewFrom');
+
+      function hydrate() {
+        themeSelect.value = cfg.animation.theme || 'midnight-navy';
+        document.body.dataset.theme = themeSelect.value;
+        inputName.value = cfg.personal.recipientName || '';
+        senderName.value = cfg.personal.senderName || 'Keprie Lomi';
+        greetingHeading.value = cfg.greeting.heading || 'Merry Christmas';
+        greetingSubtitle.value = cfg.greeting.subtitle || '';
+        giftMessage.value = cfg.gift.message || '';
+        syncTextPreview();
+      }
+
+      function syncTextPreview() {
+        previewHeading.textContent = greetingHeading.value.trim() || 'Merry Christmas';
+        previewSubtitle.textContent = greetingSubtitle.value.trim() || '';
+        previewFrom.textContent = `— From ${senderName.value.trim() || 'Keprie Lomi'}`;
+      }
+
+      const engine = window.createChristmasEngine(canvas, { config: cfg });
+      const animCtrl = window.ChristmasAnimationSettings.initAnimationControls(cfg, (updated) => {
+        engine.updateConfig(updated);
+      });
+
+      themeSelect.addEventListener('change', () => {
+        cfg.animation.theme = themeSelect.value;
+        document.body.dataset.theme = themeSelect.value;
+      });
+
+      [inputName, senderName, greetingHeading, greetingSubtitle, giftMessage].forEach((el) => {
+        el.addEventListener('input', () => {
+          cfg.personal.recipientName = inputName.value.trim();
+          cfg.personal.senderName = senderName.value.trim() || 'Keprie Lomi';
+          cfg.greeting.heading = greetingHeading.value.trim() || 'Merry Christmas';
+          cfg.greeting.subtitle = greetingSubtitle.value.trim();
+          cfg.gift.message = giftMessage.value.trim();
+          syncTextPreview();
+        });
+      });
+
+      document.getElementById('saveChangesBtn').addEventListener('click', () => {
+        C.saveConfig(cfg);
+        feedback.textContent = 'Saved! Open the main website to see your updated animation ✨';
+      });
+
+      document.getElementById('previewGreetingBtn').addEventListener('click', () => {
+        C.saveConfig(cfg);
+        window.location.href = 'index.html';
+      });
+
+      document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+        if (!confirm('Reset all settings to default?')) return;
+        const fresh = C.resetConfig();
+        Object.assign(cfg, fresh);
+        hydrate();
+        animCtrl.syncUI();
+        engine.updateConfig(cfg);
+        feedback.textContent = 'Reset to default settings.';
+      });
+
+      hydrate();
+    })();
+  </script>
 </body>
 </html>
