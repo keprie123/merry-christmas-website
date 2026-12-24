@@ -12,7 +12,7 @@
     type: 'youtube',
     title: 'Christmas Music',
     audioUrl: 'assets/audio/bells.mp3',
-    youtubeVideoId: 'KbwIVRqOylk',
+    youtubeVideoId: 'x_eS79m3UYk',  // Updated from 'KbwIVRqOylk'
     loop: true,
     defaultVolume: 0.5,
     startCollapsed: true,
