@@ -49,7 +49,6 @@
     function initScene() {
       const factor = getIntensityFactor();
 
-      // Stars
       const starCount = Math.min(140, Math.floor(((width * height) / 9500) * factor));
       stars = Array.from({ length: Math.max(24, starCount) }, () => ({
         x: Math.random() * width,
@@ -59,7 +58,6 @@
         speed: 0.8 + Math.random() * 2
       }));
 
-      // Snowfall
       const snowCount = Math.min(150, Math.floor(((width * height) / 9000) * factor));
       snow = Array.from({ length: Math.max(25, snowCount) }, () => {
         const depth = Math.random();
@@ -75,7 +73,6 @@
         };
       });
 
-      // 3D Spiral Christmas Tree
       treeParticles = [];
       const totalPoints = Math.floor(460 * Math.min(1.15, factor));
       const treeHeight = Math.min(height * 0.44, 340);
@@ -115,7 +112,6 @@
         });
       }
 
-      // Golden Bokeh
       const bokehCount = Math.floor(38 * factor);
       bokeh = Array.from({ length: bokehCount }, () => ({
         x: Math.random() * width,
@@ -147,6 +143,29 @@
           color: Math.random() < 0.25 ? '#ffffff' : baseColor
         });
       }
+    }
+
+    /**
+     * Celebratory burst using canvas-confetti CDN when available,
+     * with automatic fallback to built-in canvas fireworks.
+     */
+    function triggerGiftCelebration() {
+      if (reducedMotionQuery.matches || !config.effects.confetti) return;
+      if (typeof window.confetti === 'function') {
+        try {
+          window.confetti({
+            particleCount: 80,
+            spread: 75,
+            origin: { y: 0.6 },
+            colors: ['#ffd97d', '#ff4d5a', '#2ec47b', '#fff6dc', '#70d6ff']
+          });
+          return;
+        } catch {
+          // Fallback below
+        }
+      }
+      launchFirework(width * 0.3, height * 0.28);
+      launchFirework(width * 0.7, height * 0.28);
     }
 
     function drawStar(cx, cy, outerR, innerR, alpha, color = '#fff3b0') {
@@ -357,7 +376,6 @@
       const moonY = Math.min(height * 0.26, 170);
       const moonR = Math.min(width * 0.16, 78);
 
-      // Glowing Moon
       ctx.save();
       ctx.globalAlpha = 0.9 * dim;
       const grad = ctx.createRadialGradient(moonX, moonY, moonR * 0.2, moonX, moonY, moonR * 1.9);
@@ -374,7 +392,6 @@
       ctx.fill();
       ctx.restore();
 
-      // Animated Sleigh Silhouette + Golden Trail
       if (!reducedMotionQuery.matches) {
         sleighX += 1.45;
         if (sleighX > width + 220) sleighX = -220;
@@ -399,17 +416,14 @@
       ctx.fillStyle = '#091224';
       ctx.strokeStyle = '#ffd97d';
       ctx.lineWidth = 1.4;
-      // Sleigh body
       ctx.beginPath();
       ctx.roundRect(-24, -8, 42, 16, 6);
       ctx.fill();
       ctx.stroke();
-      // Runners
       ctx.beginPath();
       ctx.moveTo(-28, 12);
       ctx.lineTo(24, 12);
       ctx.stroke();
-      // Reindeer silhouettes
       ctx.fillStyle = '#ffd97d';
       ctx.beginPath();
       ctx.arc(46, -2, 6, 0, Math.PI * 2);
@@ -479,7 +493,6 @@
       ctx.arc(cx, cy, Math.min(width, height) * 0.42, 0, Math.PI * 2);
       ctx.fill();
 
-      // Golden rays
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(now * 0.00025);
@@ -508,7 +521,6 @@
 
       ctx.save();
       ctx.globalAlpha = dim;
-      // Glass Sphere
       const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
       grad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
       grad.addColorStop(0.7, 'rgba(15, 35, 70, 0.35)');
@@ -521,19 +533,16 @@
       ctx.fill();
       ctx.stroke();
 
-      // Clip interior
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r - 3, 0, Math.PI * 2);
       ctx.clip();
 
-      // Snow mound
       ctx.fillStyle = '#e8f1ff';
       ctx.beginPath();
       ctx.ellipse(cx, cy + r * 0.8, r * 0.95, r * 0.42, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Mini tree inside globe
       ctx.fillStyle = '#1f6f4c';
       ctx.beginPath();
       ctx.moveTo(cx, cy - r * 0.55);
@@ -543,7 +552,6 @@
       ctx.fill();
       drawStar(cx, cy - r * 0.58, 10, 4.5, 1);
 
-      // Swirling globe snow
       for (let i = 0; i < 36; i++) {
         const angle = now * 0.0005 + i * 1.1;
         const dist = (i * 19) % (r * 0.85);
@@ -556,7 +564,6 @@
       }
       ctx.restore();
 
-      // Wooden Base
       ctx.fillStyle = '#4a2415';
       ctx.strokeStyle = '#d8a74a';
       ctx.lineWidth = 1.5;
@@ -684,6 +691,7 @@
       replay,
       setDimmed: (val) => { isDimmed = Boolean(val); },
       launchFirework,
+      triggerGiftCelebration,
       destroy: () => {
         stop();
         window.removeEventListener('resize', onResize);

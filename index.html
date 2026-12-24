@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Merry Christmas — A Little Surprise</title>
-  <meta name="description" content="A midnight Christmas greeting with an animated tree, gift surprise, and warm New Year wishes." />
+  <meta name="description" content="A midnight Christmas greeting with an animated tree, 3 surprise gifts, and warm New Year wishes." />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/music-player.css" />
 </head>
@@ -51,7 +51,10 @@
         </div>
 
         <div class="share-bar" role="group" aria-label="Share this Christmas greeting">
-          <button type="button" id="copyLinkBtn" class="share-btn" aria-label="Copy website link">
+          <button type="button" id="shareNativeBtn" class="share-btn" aria-label="Share this greeting">
+            <span aria-hidden="true">📤</span> Share
+          </button>
+          <button type="button" id="copyLinkBtn" class="share-btn" aria-label="Copy personalized link">
             <span aria-hidden="true">🔗</span> Copy Link
           </button>
           <a id="whatsappShareBtn" class="share-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">
@@ -62,57 +65,118 @@
       </div>
     </section>
 
-    <!-- STAGE 2: OPEN YOUR GIFT -->
+    <!-- STAGE 2: OPEN YOUR 3 SURPRISE GIFTS -->
     <section id="stage-gift" class="stage" aria-labelledby="giftHeading" hidden>
-      <div class="stage-panel">
-        <p class="stage-kicker">A Special Surprise</p>
-        <h2 id="giftHeading" class="stage-heading">A little surprise is waiting for you...</h2>
-        <p id="giftHint" class="stage-hint">Tap the gift box to open it</p>
+      <div class="stage-panel stage-panel--gifts">
+        <p class="stage-kicker">3 Special Surprises</p>
+        <h2 id="giftHeading" class="stage-heading">Three little surprises are waiting for you...</h2>
+        <p id="giftHint" class="stage-hint">Tap each gift box to reveal its message</p>
 
-        <div class="gift-scene">
-          <div class="gift-glow" aria-hidden="true"></div>
-          <div class="gift-sparkles" id="giftSparkles" aria-hidden="true"></div>
+        <div class="gifts-grid">
+          <!-- Gift Box 1 -->
+          <div class="gift-item">
+            <div class="gift-scene gift-scene--compact">
+              <div class="gift-glow" aria-hidden="true"></div>
+              <div class="gift-sparkles" id="giftSparkles1" aria-hidden="true"></div>
+              <button type="button" class="gift-box gift-box--red" data-gift-index="0" aria-label="Open Gift 1">
+                <span class="gift-lid" aria-hidden="true">
+                  <span class="gift-lid-ribbon"></span>
+                  <span class="gift-bow gift-bow--left"></span>
+                  <span class="gift-bow gift-bow--right"></span>
+                  <span class="gift-bow-knot"></span>
+                </span>
+                <span class="gift-body" aria-hidden="true">
+                  <span class="gift-ribbon-v"></span>
+                  <span class="gift-ribbon-h"></span>
+                </span>
+              </button>
+            </div>
+            <span class="gift-label">Gift 1</span>
+          </div>
 
-          <button type="button" id="giftBox" class="gift-box" aria-label="Open your Christmas gift box">
-            <span class="gift-lid" aria-hidden="true">
-              <span class="gift-lid-ribbon"></span>
-              <span class="gift-bow gift-bow--left"></span>
-              <span class="gift-bow gift-bow--right"></span>
-              <span class="gift-bow-knot"></span>
-            </span>
-            <span class="gift-body" aria-hidden="true">
-              <span class="gift-ribbon-v"></span>
-              <span class="gift-ribbon-h"></span>
-            </span>
-          </button>
+          <!-- Gift Box 2 -->
+          <div class="gift-item">
+            <div class="gift-scene gift-scene--compact">
+              <div class="gift-glow" aria-hidden="true"></div>
+              <div class="gift-sparkles" id="giftSparkles2" aria-hidden="true"></div>
+              <button type="button" class="gift-box gift-box--emerald" data-gift-index="1" aria-label="Open Gift 2">
+                <span class="gift-lid" aria-hidden="true">
+                  <span class="gift-lid-ribbon"></span>
+                  <span class="gift-bow gift-bow--left"></span>
+                  <span class="gift-bow gift-bow--right"></span>
+                  <span class="gift-bow-knot"></span>
+                </span>
+                <span class="gift-body" aria-hidden="true">
+                  <span class="gift-ribbon-v"></span>
+                  <span class="gift-ribbon-h"></span>
+                </span>
+              </button>
+            </div>
+            <span class="gift-label">Gift 2</span>
+          </div>
+
+          <!-- Gift Box 3 -->
+          <div class="gift-item">
+            <div class="gift-scene gift-scene--compact">
+              <div class="gift-glow" aria-hidden="true"></div>
+              <div class="gift-sparkles" id="giftSparkles3" aria-hidden="true"></div>
+              <button type="button" class="gift-box gift-box--navy" data-gift-index="2" aria-label="Open Gift 3">
+                <span class="gift-lid" aria-hidden="true">
+                  <span class="gift-lid-ribbon"></span>
+                  <span class="gift-bow gift-bow--left"></span>
+                  <span class="gift-bow gift-bow--right"></span>
+                  <span class="gift-bow-knot"></span>
+                </span>
+                <span class="gift-body" aria-hidden="true">
+                  <span class="gift-ribbon-v"></span>
+                  <span class="gift-ribbon-h"></span>
+                </span>
+              </button>
+            </div>
+            <span class="gift-label">Gift 3</span>
+          </div>
         </div>
 
         <button type="button" id="backFromGiftBtn" class="ghost-btn">← Back to Tree</button>
       </div>
     </section>
 
-    <!-- STAGE 3: SPECIAL CHRISTMAS MESSAGE -->
+    <!-- STAGE 3: SPECIAL CHRISTMAS MESSAGE & REVEALED GIFT -->
     <section id="stage-message" class="stage" aria-labelledby="cardHeading" hidden>
       <article class="greeting-card">
         <div class="card-star" aria-hidden="true">✦</div>
+        <p id="cardGiftBadge" class="stage-kicker">Gift 1 Opened</p>
         <h2 id="cardHeading" class="card-title">A Little Christmas Magic</h2>
         <p id="cardSubtitle" class="card-subtitle"></p>
+
+        <div id="cardGiftMessageBox" class="card-gift-box">
+          <p id="cardGiftMessageText" class="card-gift-text"></p>
+        </div>
+
         <div id="cardLines" class="card-lines"></div>
         <p id="cardSecondary" class="card-secondary" hidden></p>
         <p id="cardFinalWish" class="card-final-wish" hidden></p>
         <p id="cardSignature" class="card-signature">With love, Keprie Lomi</p>
 
         <div class="card-actions">
-          <button type="button" id="replayExperienceBtn" class="cta-btn cta-btn--compact">
-            Replay Experience
+          <button type="button" id="backToGiftsBtn" class="cta-btn cta-btn--compact">
+            🎁 Open Another Gift
           </button>
-          <button type="button" id="backToWelcomeBtn" class="ghost-btn">
-            Return to Welcome
-          </button>
+          <div class="card-actions-row">
+            <button type="button" id="replayExperienceBtn" class="ghost-btn">
+              Replay Experience
+            </button>
+            <button type="button" id="backToWelcomeBtn" class="ghost-btn">
+              Return to Welcome
+            </button>
+          </div>
         </div>
       </article>
     </section>
   </main>
+
+  <!-- Open-source CDN library for gift-opening confetti bursts (optional, graceful fallback if unavailable) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 
   <script src="js/config.js"></script>
   <script src="js/animations.js"></script>

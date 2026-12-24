@@ -2,8 +2,10 @@
   'use strict';
 
   const C = window.ChristmasConfig;
-  // Priority: 1. URL parameters -> 2. localStorage -> 3. DEFAULT_CONFIG
-  const config = C.applyUrlParams(C.loadConfig());
+  // Priority: 1. URL parameters -> 2. DEFAULT_CONFIG (no localStorage required)
+  const config = C.loadConfigFromUrl();
+
+  // Apply theme and personalization BEFORE initializing animations
   document.body.dataset.theme = config.animation.theme || 'midnight-navy';
 
   const canvas = document.getElementById('canvas');
@@ -23,19 +25,22 @@
 
   const giftHeadingEl = document.getElementById('giftHeading');
   const giftHintEl = document.getElementById('giftHint');
-  const giftBox = document.getElementById('giftBox');
-  const giftSparkles = document.getElementById('giftSparkles');
+  const giftBoxes = Array.from(document.querySelectorAll('.gift-box[data-gift-index]'));
   const backFromGiftBtn = document.getElementById('backFromGiftBtn');
 
+  const cardGiftBadgeEl = document.getElementById('cardGiftBadge');
   const cardHeadingEl = document.getElementById('cardHeading');
   const cardSubtitleEl = document.getElementById('cardSubtitle');
+  const cardGiftMessageTextEl = document.getElementById('cardGiftMessageText');
   const cardLinesEl = document.getElementById('cardLines');
   const cardSecondaryEl = document.getElementById('cardSecondary');
   const cardFinalWishEl = document.getElementById('cardFinalWish');
   const cardSignatureEl = document.getElementById('cardSignature');
+  const backToGiftsBtn = document.getElementById('backToGiftsBtn');
   const replayExperienceBtn = document.getElementById('replayExperienceBtn');
   const backToWelcomeBtn = document.getElementById('backToWelcomeBtn');
 
+  const shareNativeBtn = document.getElementById('shareNativeBtn');
   const copyLinkBtn = document.getElementById('copyLinkBtn');
   const whatsappShareBtn = document.getElementById('whatsappShareBtn');
   const shareToast = document.getElementById('shareToast');
@@ -65,7 +70,7 @@
     cardHeadingEl.textContent = config.gift.title;
     cardSubtitleEl.textContent = config.gift.subtitle || '';
     cardSubtitleEl.hidden = !config.gift.subtitle;
-    cardSignatureEl.textContent = config.gift.signature || C.formatAutoSignature(sender);
+    cardSignatureEl.textContent = C.formatAutoSignature(sender);
 
     if (config.gift.secondaryMessage) {
       cardSecondaryEl.textContent = config.gift.secondaryMessage;
@@ -82,14 +87,15 @@
     }
   }
 
+  // 1. Apply personalization immediately
   applyConfigToDOM();
 
+  // 2. Initialize animation engine after DOM text & theme are ready
   const engine = window.createChristmasEngine(canvas, {
     config,
     onRevealReady: () => overlay.classList.add('show')
   });
 
-  // Always reveal greeting promptly for non-tree animation styles
   setTimeout(() => {
     overlay.classList.add('show');
   }, config.animation.style === 'classic-tree' ? 950 : 250);
@@ -112,10 +118,19 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function renderGiftMessage() {
+  function resetGiftBoxes() {
+    giftBoxes.forEach((box) => box.classList.remove('gift-box--opening'));
+  }
+
+  function renderGiftMessage(giftIndex) {
     clearCardTimers();
     cardLinesEl.innerHTML = '';
     cardSignatureEl.classList.remove('card-signature--visible');
+
+    const safeIndex = Math.max(0, Math.min(2, giftIndex));
+    const giftMsg = config.gift.messages[safeIndex] || C.DEFAULT_CONFIG.gift.messages[safeIndex];
+    cardGiftBadgeEl.textContent = `Gift ${safeIndex + 1} Opened`;
+    cardGiftMessageTextEl.textContent = giftMsg;
 
     const rawLines = (config.gift.message || '')
       .split('\n')
@@ -127,18 +142,19 @@
       p.className = 'card-line';
       p.textContent = line;
       cardLinesEl.appendChild(p);
-      const t = setTimeout(() => p.classList.add('card-line--visible'), 220 + idx * 420);
+      const t = setTimeout(() => p.classList.add('card-line--visible'), 220 + idx * 380);
       cardTimers.push(t);
     });
 
     const sigTimer = setTimeout(() => {
       cardSignatureEl.classList.add('card-signature--visible');
-    }, 300 + rawLines.length * 420);
+    }, 300 + rawLines.length * 380);
     cardTimers.push(sigTimer);
   }
 
-  function burstSparkles() {
-    giftSparkles.innerHTML = '';
+  function burstSparkles(sparkleContainer) {
+    if (!sparkleContainer) return;
+    sparkleContainer.innerHTML = '';
     for (let i = 0; i < 16; i += 1) {
       const dot = document.createElement('span');
       dot.className = 'gift-sparkle';
@@ -146,13 +162,13 @@
       const dist = 58 + Math.random() * 44;
       dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
       dot.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
-      giftSparkles.appendChild(dot);
+      sparkleContainer.appendChild(dot);
     }
   }
 
   function replayExperience() {
     clearCardTimers();
-    giftBox.classList.remove('gift-box--opening');
+    resetGiftBoxes();
     showStage(stageWelcome);
     overlay.classList.remove('show');
     engine.replay();
@@ -160,39 +176,42 @@
   }
 
   discoverBtn.addEventListener('click', () => {
-    giftBox.classList.remove('gift-box--opening');
+    resetGiftBoxes();
     showStage(stageGift);
   });
 
   backFromGiftBtn.addEventListener('click', () => showStage(stageWelcome));
+  backToGiftsBtn.addEventListener('click', () => {
+    resetGiftBoxes();
+    showStage(stageGift);
+  });
   backToWelcomeBtn.addEventListener('click', () => showStage(stageWelcome));
   replayBtn.addEventListener('click', replayExperience);
   replayExperienceBtn.addEventListener('click', replayExperience);
 
-  giftBox.addEventListener('click', () => {
-    if (giftBox.classList.contains('gift-box--opening')) return;
-    giftBox.classList.add('gift-box--opening');
-    burstSparkles();
-    setTimeout(() => {
-      showStage(stageMessage);
-      renderGiftMessage();
-      if (config.effects.confetti) {
-        engine.launchFirework(window.innerWidth * 0.3, window.innerHeight * 0.28);
-        engine.launchFirework(window.innerWidth * 0.7, window.innerHeight * 0.28);
-      }
-    }, 650);
+  giftBoxes.forEach((box) => {
+    box.addEventListener('click', () => {
+      if (box.classList.contains('gift-box--opening')) return;
+      const idx = Number(box.dataset.giftIndex || 0);
+      box.classList.add('gift-box--opening');
+      burstSparkles(document.getElementById(`giftSparkles${idx + 1}`));
+      setTimeout(() => {
+        showStage(stageMessage);
+        renderGiftMessage(idx);
+        engine.triggerGiftCelebration();
+      }, 650);
+    });
   });
 
-  // --- Personalized Sharing ---
-  function getShareableUrl() {
-    const cleanBase = `${window.location.origin}${window.location.pathname}`;
-    return C.buildShareUrl(config, cleanBase);
+  // --- Sharing ---
+  function getCurrentShareUrl() {
+    return window.location.href;
   }
 
   function updateWhatsAppHref() {
     const recipient = (config.personal.recipientName || '').trim();
     const prefix = recipient ? `Merry Christmas ${recipient}! ` : '';
-    const text = encodeURIComponent(`${prefix}${config.share.message}\n${getShareableUrl()}`);
+    const text = encodeURIComponent(`${prefix}${config.share.message}\n${getCurrentShareUrl()}`);
     whatsappShareBtn.href = `https://wa.me/?text=${text}`;
   }
   updateWhatsAppHref();
@@ -204,29 +223,52 @@
     toastTimer = setTimeout(() => { shareToast.textContent = ''; }, 2400);
   }
 
+  async function copyCurrentUrl() {
+    const url = getCurrentShareUrl();
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(url);
+      return;
+    }
+    const tmp = document.createElement('input');
+    tmp.value = url;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    document.body.removeChild(tmp);
+  }
+
   copyLinkBtn.addEventListener('click', async () => {
-    const url = getShareableUrl();
     try {
-      if (navigator.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        const tmp = document.createElement('input');
-        tmp.value = url;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        document.body.removeChild(tmp);
-      }
-      showShareToast('Personalized link copied!');
+      await copyCurrentUrl();
+      showShareToast('Link copied!');
     } catch {
       showShareToast('Could not copy link');
     }
   });
 
-  // Direct preview support (?preview=gift)
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('preview') === 'gift') {
-    showStage(stageMessage);
-    renderGiftMessage();
-  }
+  shareNativeBtn.addEventListener('click', async () => {
+    const url = getCurrentShareUrl();
+    const recipient = config.personal.recipientName;
+    const sender = config.personal.senderName;
+    const shareText = recipient
+      ? `Merry Christmas, ${recipient}! ${sender} sent you a personalized Christmas greeting 🎄`
+      : `${sender} sent you a personalized Christmas greeting 🎄`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Merry Christmas', text: shareText, url });
+        showShareToast('Shared!');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await copyCurrentUrl();
+      showShareToast('Share unavailable — link copied!');
+    } catch {
+      showShareToast('Could not share or copy link');
+    }
+  });
 })();

@@ -1,8 +1,24 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'merry_christmas_config_v2';
-  const MAX_URL_LENGTH = 1800;
+  const MAX_URL_LENGTH = 1900;
+
+  const VALID_STYLES = [
+    'classic-tree',
+    'magical-snowfall',
+    'santas-arrival',
+    'christmas-lights',
+    'gift-reveal',
+    'snow-globe',
+    'golden-christmas'
+  ];
+
+  const VALID_THEMES = [
+    'midnight-navy',
+    'winter-pine',
+    'royal-burgundy',
+    'champagne-gold'
+  ];
 
   const DEFAULT_CONFIG = {
     personal: {
@@ -15,8 +31,8 @@
       fromPrefix: '— From ',
       discoverButtonText: 'Discover Your Christmas Surprise',
       replayButtonText: 'Replay',
-      giftHeading: 'A little surprise is waiting for you...',
-      giftHint: 'Tap the gift box to open it',
+      giftHeading: 'Three little surprises are waiting for you...',
+      giftHint: 'Tap each gift box to reveal its message',
       backToTreeText: '← Back to Tree',
       returnToWelcomeText: 'Return to Welcome',
       replayExperienceText: 'Replay Experience'
@@ -28,15 +44,19 @@
         'May this Christmas bring peace, happiness, warmth and beautiful memories.\nMay the coming year open doors to new opportunities, meaningful friendships and success.',
       secondaryMessage: 'Wishing you a wonderful New Year!',
       finalWish: 'May your days be merry and bright.',
-      signature: 'With love, Keprie Lomi'
+      messages: [
+        "You are one of the best people I've met this year! 🎄",
+        'May your Christmas be filled with happiness and laughter! ❤️',
+        'Never stop smiling. You deserve all the happiness in the world! ✨'
+      ]
     },
     share: {
-      message: 'Merry Christmas! 🎄 I have a little Christmas surprise for you. Open this link!'
+      message: 'Merry Christmas! 🎄 I made a personalized Christmas greeting for you. Open this link!'
     },
     animation: {
-      style: 'classic-tree', // classic-tree | magical-snowfall | santas-arrival | christmas-lights | gift-reveal | snow-globe | golden-christmas
-      intensity: 'balanced', // minimal | balanced | magical
-      theme: 'midnight-navy' // midnight-navy | winter-pine | royal-burgundy | champagne-gold
+      style: 'classic-tree',
+      intensity: 'balanced',
+      theme: 'midnight-navy'
     },
     effects: {
       snowfall: true,
@@ -52,59 +72,6 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function mergeConfig(base, override) {
-    const out = deepClone(base);
-    if (!override || typeof override !== 'object') return out;
-
-    ['personal', 'greeting', 'gift', 'share', 'animation', 'effects'].forEach((section) => {
-      if (override[section] && typeof override[section] === 'object') {
-        Object.keys(out[section]).forEach((key) => {
-          if (override[section][key] !== undefined) {
-            out[section][key] = override[section][key];
-          }
-        });
-      }
-    });
-    return out;
-  }
-
-  function loadConfig() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return deepClone(DEFAULT_CONFIG);
-      return mergeConfig(DEFAULT_CONFIG, JSON.parse(raw));
-    } catch {
-      return deepClone(DEFAULT_CONFIG);
-    }
-  }
-
-  function saveConfig(cfg) {
-    const safe = mergeConfig(DEFAULT_CONFIG, cfg);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function resetConfig() {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
-    return deepClone(DEFAULT_CONFIG);
-  }
-
-  function validateImportedConfig(data) {
-    if (!data || typeof data !== 'object') {
-      return { valid: false, error: 'File must contain a valid JSON object.' };
-    }
-    const merged = mergeConfig(DEFAULT_CONFIG, data);
-    return { valid: true, config: merged };
-  }
-
   function cleanParam(value, maxLen) {
     if (typeof value !== 'string') return '';
     return value.replace(/\r\n/g, '\n').trim().slice(0, maxLen);
@@ -115,15 +82,9 @@
     return `With love, ${clean}`;
   }
 
-  function hasPersonalUrlParams(search = window.location.search) {
-    const params = new URLSearchParams(search);
-    const keys = ['from', 'to', 'heading', 'sub', 'message', 'msg', 'title', 'gSub', 'sec', 'wish', 'sig', 'style', 'theme'];
-    return keys.some((k) => params.has(k));
-  }
-
   /**
-   * Builds a safe, shareable URL using URLSearchParams.
-   * Priority keeps essential fields (from, to, message, sub) even if optional fields are truncated for length.
+   * Builds a shareable URL using URLSearchParams.
+   * No localStorage is used.
    */
   function buildShareUrl(cfg, baseUrl) {
     const url = new URL(baseUrl);
@@ -133,43 +94,47 @@
     const recipient = cleanParam(cfg.personal?.recipientName, 50);
     const heading = cleanParam(cfg.greeting?.heading, 60);
     const subtitle = cleanParam(cfg.greeting?.subtitle, 160);
+    const message = cleanParam(cfg.gift?.message, 400);
     const giftTitle = cleanParam(cfg.gift?.title, 70);
-    const giftSubtitle = cleanParam(cfg.gift?.subtitle, 100);
-    const giftMessage = cleanParam(cfg.gift?.message, 500);
-    const giftSecondary = cleanParam(cfg.gift?.secondaryMessage, 160);
-    const giftFinalWish = cleanParam(cfg.gift?.finalWish, 140);
-    const signature = cleanParam(cfg.gift?.signature, 80);
     const style = cleanParam(cfg.animation?.style, 40);
     const theme = cleanParam(cfg.animation?.theme, 40);
+    const g1 = cleanParam(cfg.gift?.messages?.[0], 200);
+    const g2 = cleanParam(cfg.gift?.messages?.[1], 200);
+    const g3 = cleanParam(cfg.gift?.messages?.[2], 200);
 
-    // Core personalization parameters
     if (sender) params.set('from', sender);
     if (recipient) params.set('to', recipient);
-    if (giftMessage && giftMessage !== DEFAULT_CONFIG.gift.message) {
-      params.set('message', giftMessage);
+    if (message && message !== DEFAULT_CONFIG.gift.message) params.set('message', message);
+    if (style && VALID_STYLES.includes(style) && style !== DEFAULT_CONFIG.animation.style) {
+      params.set('style', style);
     }
-    if (subtitle && subtitle !== DEFAULT_CONFIG.greeting.subtitle) {
-      params.set('sub', subtitle);
+    if (theme && VALID_THEMES.includes(theme) && theme !== DEFAULT_CONFIG.animation.theme) {
+      params.set('theme', theme);
     }
 
-    // Optional parameters (included while keeping URL safe and compact)
+    const giftEntries = [
+      ['gift1', g1, DEFAULT_CONFIG.gift.messages[0]],
+      ['gift2', g2, DEFAULT_CONFIG.gift.messages[1]],
+      ['gift3', g3, DEFAULT_CONFIG.gift.messages[2]]
+    ];
+
+    for (const [key, val, defVal] of giftEntries) {
+      if (val && val !== defVal) {
+        params.set(key, val);
+      }
+    }
+
     const optionalEntries = [
       ['heading', heading, DEFAULT_CONFIG.greeting.heading],
-      ['title', giftTitle, DEFAULT_CONFIG.gift.title],
-      ['gSub', giftSubtitle, DEFAULT_CONFIG.gift.subtitle],
-      ['sec', giftSecondary, DEFAULT_CONFIG.gift.secondaryMessage],
-      ['wish', giftFinalWish, DEFAULT_CONFIG.gift.finalWish],
-      ['sig', signature, formatAutoSignature(sender)],
-      ['style', style, DEFAULT_CONFIG.animation.style],
-      ['theme', theme, DEFAULT_CONFIG.animation.theme]
+      ['sub', subtitle, DEFAULT_CONFIG.greeting.subtitle],
+      ['title', giftTitle, DEFAULT_CONFIG.gift.title]
     ];
 
     for (const [key, val, defVal] of optionalEntries) {
       if (val && val !== defVal) {
         const candidate = new URLSearchParams(params);
         candidate.set(key, val);
-        const testUrl = `${url.origin}${url.pathname}?${candidate.toString()}`;
-        if (testUrl.length <= MAX_URL_LENGTH) {
+        if (`${url.origin}${url.pathname}?${candidate.toString()}`.length <= MAX_URL_LENGTH) {
           params.set(key, val);
         }
       }
@@ -180,109 +145,84 @@
   }
 
   /**
-   * Priority:
-   * 1. URL query parameters (highest priority for that visit)
-   * 2. Existing localStorage customization (passed in as `cfg`)
-   * 3. DEFAULT_CONFIG
+   * Configuration priority:
+   * 1. URL query parameters
+   * 2. DEFAULT_CONFIG
    */
-  function applyUrlParams(cfg, search = window.location.search) {
-    const base = mergeConfig(DEFAULT_CONFIG, cfg);
-    if (!search) return base;
+  function loadConfigFromUrl(search = window.location.search) {
+    const cfg = deepClone(DEFAULT_CONFIG);
+    if (!search) return cfg;
 
     let params;
     try {
       params = new URLSearchParams(search);
     } catch {
-      return base;
+      return cfg;
     }
 
-    const validStyles = [
-      'classic-tree',
-      'magical-snowfall',
-      'santas-arrival',
-      'christmas-lights',
-      'gift-reveal',
-      'snow-globe',
-      'golden-christmas'
-    ];
-    const validThemes = ['midnight-navy', 'winter-pine', 'royal-burgundy', 'champagne-gold'];
-
     if (params.has('to')) {
-      base.personal.recipientName = cleanParam(params.get('to'), 50);
+      cfg.personal.recipientName = cleanParam(params.get('to'), 50);
     }
 
     if (params.has('from')) {
       const sender = cleanParam(params.get('from'), 50);
-      if (sender) {
-        base.personal.senderName = sender;
-        base.gift.signature = formatAutoSignature(sender);
-      }
+      if (sender) cfg.personal.senderName = sender;
     }
 
     if (params.has('heading')) {
       const heading = cleanParam(params.get('heading'), 60);
-      if (heading) base.greeting.heading = heading;
+      if (heading) cfg.greeting.heading = heading;
     }
 
     if (params.has('sub')) {
       const sub = cleanParam(params.get('sub'), 160);
-      if (sub) base.greeting.subtitle = sub;
+      if (sub) cfg.greeting.subtitle = sub;
     }
 
-    // Support both ?message= and legacy ?msg=
     const rawMsg = params.has('message') ? params.get('message') : params.get('msg');
     if (rawMsg !== null) {
-      const msg = cleanParam(rawMsg, 500);
-      if (msg) base.gift.message = msg;
+      const msg = cleanParam(rawMsg, 400);
+      if (msg) cfg.gift.message = msg;
     }
 
     if (params.has('title')) {
       const title = cleanParam(params.get('title'), 70);
-      if (title) base.gift.title = title;
+      if (title) cfg.gift.title = title;
     }
 
-    if (params.has('gSub')) {
-      base.gift.subtitle = cleanParam(params.get('gSub'), 100);
+    if (params.has('gift1')) {
+      const g1 = cleanParam(params.get('gift1'), 200);
+      if (g1) cfg.gift.messages[0] = g1;
     }
-
-    if (params.has('sec')) {
-      base.gift.secondaryMessage = cleanParam(params.get('sec'), 160);
+    if (params.has('gift2')) {
+      const g2 = cleanParam(params.get('gift2'), 200);
+      if (g2) cfg.gift.messages[1] = g2;
     }
-
-    if (params.has('wish')) {
-      base.gift.finalWish = cleanParam(params.get('wish'), 140);
-    }
-
-    if (params.has('sig')) {
-      const sig = cleanParam(params.get('sig'), 80);
-      if (sig) base.gift.signature = sig;
+    if (params.has('gift3')) {
+      const g3 = cleanParam(params.get('gift3'), 200);
+      if (g3) cfg.gift.messages[2] = g3;
     }
 
     if (params.has('style')) {
       const style = cleanParam(params.get('style'), 40);
-      if (validStyles.includes(style)) base.animation.style = style;
+      if (VALID_STYLES.includes(style)) cfg.animation.style = style;
     }
 
     if (params.has('theme')) {
       const theme = cleanParam(params.get('theme'), 40);
-      if (validThemes.includes(theme)) base.animation.theme = theme;
+      if (VALID_THEMES.includes(theme)) cfg.animation.theme = theme;
     }
 
-    return base;
+    return cfg;
   }
 
   window.ChristmasConfig = {
-    STORAGE_KEY,
     DEFAULT_CONFIG,
+    VALID_STYLES,
+    VALID_THEMES,
     deepClone,
-    mergeConfig,
-    loadConfig,
-    saveConfig,
-    resetConfig,
-    validateImportedConfig,
     formatAutoSignature,
-    hasPersonalUrlParams,
     buildShareUrl,
-    applyUrlParams
+    loadConfigFromUrl
   };
 })();

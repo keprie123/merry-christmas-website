@@ -3,29 +3,18 @@
 An interactive Midnight Christmas greeting website built with HTML5, CSS3, and Vanilla JavaScript, hosted on GitHub Pages.
 
 - **Live Website:** https://keprie123.github.io/merry-christmas-website/
+- **Repository:** https://github.com/keprie123/merry-christmas-website
 - **Background Music (YouTube):** https://www.youtube.com/watch?v=KbwIVRqOylk
 
 ## Features
-- **3D Spiral Particle Christmas Tree:** Includes an intro shooting comet, twinkling stars, layered snowfall, glowing top star, and click-to-launch fireworks.
-- **Three-Stage Interactive Experience:** **Welcome** → **Open Your Gift** → **Special Christmas Message** with line-by-line animated wishes and a Replay button.
-- **Personalization Editor (Bottom-Left):** Compact floating pencil button that opens a glassmorphism customization popup where visitors can edit their name and Christmas message, preview changes, reset to default, and save locally in `localStorage`.
-- **Collapsible Floating Music Player (Bottom-Right):** Uses the official YouTube IFrame Player API (with optional HTML5 audio support), play/pause, mute/unmute, volume slider, collapse/expand toggle, and graceful autoplay handling.
-- **Sharing & Accessibility:** Copy Link and WhatsApp share controls, responsive mobile-friendly layout, keyboard navigation, and `prefers-reduced-motion` support.
+- **Shareable URL Personalization:** Personalize sender, recipient, greeting message, theme, animation style, and 3 individual gift messages via `URLSearchParams` — works on any device or browser without `localStorage` or a backend.
+- **Direct Save & Share Redirect:** `customize.html` builds the personalized URL and redirects straight to it.
+- **3 Surprise Gift Boxes:** Each gift box has its own animated lid-opening reveal, unique customizable message (`gift1`, `gift2`, `gift3`), and confetti burst.
+- **7 Canvas Animation Styles & 4 Themes:** Classic Christmas Tree, Magical Snowfall, Santa's Arrival, Christmas Lights, Gift Reveal, Snow Globe, and Golden Christmas.
+- **Automatic Sender Signature:** Always generated from the sender's name (`With love, [Sender]`).
+- **Collapsible Floating Music Player (Bottom-Right):** Uses the official YouTube IFrame Player API (with optional HTML5 audio support).
+- **Web Share API + Copy Link Fallback:** Easily share the personalized greeting URL from the main page.
 
-## Customization
-- **Default greeting, card message, signature & share text:** Edit `SITE_CONFIG` at the top of `js/script.js`.
-- **Music source & YouTube video ID:** Edit `MUSIC_CONFIG` at the top of `js/music-player.js`.
-- **Visitor personalization:** Click the floating ✏️ pencil icon in the bottom-left corner of the live website.
-
-## Project Structure
+## Example Personalized URL
 ```text
-merry-christmas-website/
-├── assets/
-├── css/
-│   ├── music-player.css
-│   └── style.css
-├── js/
-│   ├── music-player.js
-│   └── script.js
-├── index.html
-└── README.md
+[https://keprie123.github.io/merry-christmas-website/index.html?from=Alex&to=John&message=Merry%20Christmas%20John!&style=magical-snowfall&gift1=Stay%20happy&gift2=Keep%20smiling&gift3=Best%20wishes](https://keprie123.github.io/merry-christmas-website/index.html?from=Alex&to=John&message=Merry%20Christmas%20John!&style=magical-snowfall&gift1=Stay%20happy&gift2=Keep%20smiling&gift3=Best%20wishes)
