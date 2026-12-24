@@ -1,15 +1,23 @@
-/* Floating Music Player - Bottom-Right Corner */
+/* Floating Music Player - Top-Right Corner */
 #christmas-music-player {
   position: fixed;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  top: calc(18px + env(safe-area-inset-top, 0px));
   right: calc(18px + env(safe-area-inset-right, 0px));
   z-index: 20;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   align-items: flex-end;
   gap: 8px;
   font-family: 'Georgia', 'Times New Roman', serif;
   color: #ffe8b0;
+}
+
+.cmp-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(320px, calc(100vw - 36px));
 }
 
 #christmas-music-player * {
