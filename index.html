@@ -61,7 +61,7 @@
             id="inputName"
             class="modal-input"
             maxlength="50"
-            placeholder="Alex"
+            placeholder="KEPRIE"
             autocomplete="name"
           />
           <span class="char-counter" id="nameCounter">0/50</span>
@@ -105,65 +105,60 @@
     </div>
   </div>
 
-  <!-- Independent Floating Music Player (Bottom-Right) -->
+  <!-- Bottom-Right Floating Music Player -->
   <div id="music-player-root"></div>
 
-  <!-- Replay button (neatly positioned above the bottom-right music player) -->
-  <button type="button" id="replayBtn" aria-label="Replay Christmas experience">Replay</button>
-
+  <!-- Main Scrollable Experience -->
   <main id="app" class="experience">
     <!-- STAGE 1: WELCOME -->
-    <section
-      id="stage-welcome"
-      class="stage stage--active"
-      aria-labelledby="greeting"
-    >
+    <section id="stage-welcome" class="stage stage--active" aria-labelledby="greeting">
+      <div class="tree-space" aria-hidden="true"></div>
+
       <div class="overlay">
         <h1 id="greeting">Merry Christmas</h1>
         <p id="subtitle">Wishing you warmth, joy, and a bright year ahead ✨</p>
-        <p id="fromLine">— From Pretso Lomi</p>
+        <p id="fromLine">— From Keprie Lomi</p>
 
         <div class="stage-actions">
-          <button
-            type="button"
-            id="discoverBtn"
-            class="cta-btn"
-            aria-label="Discover your Christmas surprise"
-          >
-            <span class="cta-icon" aria-hidden="true">🎁</span>
+          <button type="button" id="discoverBtn" class="cta-btn">
+            <span aria-hidden="true">🎁</span>
             <span>Discover Your Christmas Surprise</span>
           </button>
+          <button type="button" id="replayBtn" class="ghost-btn replay-inline-btn" aria-label="Replay Christmas tree animation">
+            Replay
+          </button>
+        </div>
+
+        <!-- Inline Share Bar (Cleanly aligned below Replay) -->
+        <div class="share-bar" role="group" aria-label="Share this Christmas greeting">
+          <button type="button" id="copyLinkBtn" class="share-btn" aria-label="Copy website link">
+            <span aria-hidden="true">🔗</span> Copy Link
+          </button>
+          <a id="whatsappShareBtn" class="share-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">
+            <span aria-hidden="true">💬</span> WhatsApp
+          </a>
+          <span id="shareToast" class="share-toast" role="status" aria-live="polite"></span>
         </div>
       </div>
     </section>
 
     <!-- STAGE 2: OPEN YOUR GIFT -->
-    <section
-      id="stage-gift"
-      class="stage"
-      aria-labelledby="giftHeading"
-      aria-hidden="true"
-    >
-      <div class="stage-panel gift-panel">
+    <section id="stage-gift" class="stage" aria-labelledby="giftHeading" hidden>
+      <div class="stage-panel">
         <p class="stage-kicker">Stage 2</p>
         <h2 id="giftHeading" class="stage-heading">A little surprise is waiting for you...</h2>
-        <p class="stage-hint">Tap or press Enter on the gift box to open it</p>
+        <p class="stage-hint">Tap the gift box to open it</p>
 
         <div class="gift-scene">
           <div class="gift-glow" aria-hidden="true"></div>
           <div class="gift-sparkles" id="giftSparkles" aria-hidden="true"></div>
 
-          <button
-            type="button"
-            id="giftBox"
-            class="gift-box"
-            aria-label="Open your Christmas gift"
-          >
+          <button type="button" id="giftBox" class="gift-box" aria-label="Open your Christmas gift box">
             <span class="gift-lid" aria-hidden="true">
+              <span class="gift-lid-ribbon"></span>
               <span class="gift-bow gift-bow--left"></span>
               <span class="gift-bow gift-bow--right"></span>
               <span class="gift-bow-knot"></span>
-              <span class="gift-lid-ribbon"></span>
             </span>
             <span class="gift-body" aria-hidden="true">
               <span class="gift-ribbon-v"></span>
@@ -172,26 +167,17 @@
           </button>
         </div>
 
-        <button type="button" id="backFromGiftBtn" class="ghost-btn">
-          ← Back to Tree
-        </button>
+        <button type="button" id="backFromGiftBtn" class="ghost-btn">← Back to Tree</button>
       </div>
     </section>
 
     <!-- STAGE 3: SPECIAL CHRISTMAS MESSAGE -->
-    <section
-      id="stage-message"
-      class="stage"
-      aria-labelledby="cardHeading"
-      aria-hidden="true"
-    >
+    <section id="stage-message" class="stage" aria-labelledby="cardHeading" hidden>
       <article class="greeting-card">
         <div class="card-star" aria-hidden="true">✦</div>
         <h2 id="cardHeading" class="card-title">Merry Christmas!</h2>
-
-        <div id="cardLines" class="card-lines" aria-live="polite"></div>
-
-        <p id="cardSignature" class="card-signature">— From Pretso Lomi</p>
+        <div id="cardLines" class="card-lines"></div>
+        <p id="cardSignature" class="card-signature">— From Keprie Lomi</p>
 
         <div class="card-actions">
           <button type="button" id="replayExperienceBtn" class="cta-btn cta-btn--compact">
@@ -204,26 +190,6 @@
       </article>
     </section>
   </main>
-
-  <!-- Subtle Sharing Bar -->
-  <footer class="share-bar" aria-label="Share this Christmas greeting">
-    <button type="button" id="copyLinkBtn" class="share-btn" aria-label="Copy website link">
-      <span aria-hidden="true">🔗</span>
-      <span>Copy Link</span>
-    </button>
-    <a
-      id="whatsappShareBtn"
-      class="share-btn share-btn--wa"
-      href="#"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Share on WhatsApp"
-    >
-      <span aria-hidden="true">💬</span>
-      <span>WhatsApp</span>
-    </a>
-    <span id="shareToast" class="share-toast" role="status" aria-live="polite"></span>
-  </footer>
 
   <script src="js/script.js"></script>
   <script src="js/music-player.js"></script>

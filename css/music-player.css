@@ -1,74 +1,70 @@
-/* Floating Music Player - Bottom-Right Corner, Collapsible */
+/* Floating Music Player - Bottom-Right Corner */
 #christmas-music-player {
   position: fixed;
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   right: calc(18px + env(safe-area-inset-right, 0px));
-  z-index: 16;
+  z-index: 20;
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-end;
   gap: 8px;
   font-family: 'Georgia', 'Times New Roman', serif;
   color: #ffe8b0;
-  cursor: default;
 }
 
 #christmas-music-player * {
   box-sizing: border-box;
 }
 
-/* Collapsed floating circular icon button */
+/* Collapsed Circular Launcher Button (matches bottom-left pencil button) */
 .cmp-launcher {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 224, 150, 0.55);
+  background: rgba(10, 20, 40, 0.72);
+  color: #ffe8b0;
+  font-size: 1.2rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 224, 150, 0.5);
-  background: rgba(10, 20, 40, 0.76);
-  color: #ffe8b0;
-  font-size: 1.08rem;
   cursor: pointer;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 215, 110, 0.16);
-  transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 215, 110, 0.2);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cmp-launcher:hover {
-  background: rgba(16, 30, 58, 0.9);
+  transform: scale(1.07);
   border-color: #ffd97d;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 110, 0.36);
-  transform: scale(1.06);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 215, 110, 0.35);
+}
+
+.cmp-launcher:active {
+  transform: scale(0.95);
 }
 
 .cmp-launcher.cmp-is-playing {
-  animation: cmpPulse 2.4s ease-in-out infinite;
+  border-color: #ffd97d;
+  box-shadow: 0 0 18px rgba(255, 215, 110, 0.5);
 }
 
-/* Expanded glassmorphic bar */
+/* Hide launcher when expanded, hide panel when collapsed */
+#christmas-music-player:not(.cmp-collapsed) .cmp-launcher {
+  display: none;
+}
+
+#christmas-music-player.cmp-collapsed .cmp-panel {
+  display: none;
+}
+
 .cmp-panel {
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-end;
   gap: 8px;
-  transform-origin: bottom right;
-  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
-}
-
-#christmas-music-player.cmp-collapsed .cmp-panel {
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.86) translateY(8px);
-  pointer-events: none;
-  position: absolute;
-  bottom: 0;
-  right: 0;
-}
-
-#christmas-music-player:not(.cmp-collapsed) .cmp-launcher {
-  display: none;
+  max-width: min(320px, calc(100vw - 36px));
 }
 
 .cmp-bar {
@@ -76,19 +72,12 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  max-width: min(350px, calc(100vw - 32px));
-  background: rgba(10, 20, 40, 0.78);
-  border: 1px solid rgba(255, 224, 150, 0.48);
+  background: rgba(10, 20, 40, 0.84);
+  border: 1px solid rgba(255, 224, 150, 0.5);
   border-radius: 999px;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 215, 110, 0.16);
-  transition: border-color 0.25s ease, background 0.25s ease;
-}
-
-.cmp-bar:hover {
-  background: rgba(12, 24, 48, 0.88);
-  border-color: rgba(255, 224, 150, 0.82);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.48), 0 0 16px rgba(255, 215, 110, 0.16);
 }
 
 .cmp-btn {
@@ -98,44 +87,36 @@
   width: 30px;
   height: 30px;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 224, 150, 0.35);
+  border: 1px solid rgba(255, 224, 150, 0.38);
   border-radius: 50%;
   background: rgba(255, 215, 110, 0.1);
   color: #ffe8b0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
 }
 
 .cmp-btn:hover {
-  background: rgba(255, 215, 110, 0.25);
+  background: rgba(255, 215, 110, 0.24);
   border-color: rgba(255, 224, 150, 0.85);
   transform: scale(1.06);
-}
-
-.cmp-btn:focus-visible,
-.cmp-launcher:focus-visible,
-.cmp-volume:focus-visible {
-  outline: 2px solid #ffd97d;
-  outline-offset: 2px;
 }
 
 .cmp-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-  transform: none;
 }
 
 .cmp-track-info {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  min-width: 72px;
+  max-width: 120px;
   flex: 1;
 }
 
 .cmp-title {
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   color: #fff6dc;
   white-space: nowrap;
   overflow: hidden;
@@ -143,8 +124,8 @@
 }
 
 .cmp-status {
-  font-size: 0.68rem;
-  color: rgba(235, 240, 255, 0.78);
+  font-size: 0.66rem;
+  color: rgba(235, 240, 255, 0.76);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -162,7 +143,7 @@
 }
 
 .cmp-volume {
-  width: 58px;
+  width: 56px;
   height: 4px;
   -webkit-appearance: none;
   appearance: none;
@@ -180,7 +161,6 @@
   border-radius: 50%;
   background: #ffd97d;
   border: none;
-  box-shadow: 0 0 6px rgba(255, 215, 110, 0.8);
 }
 
 .cmp-volume::-moz-range-thumb {
@@ -189,16 +169,14 @@
   border-radius: 50%;
   background: #ffd97d;
   border: none;
-  box-shadow: 0 0 6px rgba(255, 215, 110, 0.8);
 }
 
-/* YouTube mini-embed panel */
 .cmp-yt-host {
   width: 240px;
   height: 135px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 224, 150, 0.35);
+  border: 1px solid rgba(255, 224, 150, 0.4);
   background: rgba(5, 10, 20, 0.92);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
 }
@@ -214,61 +192,11 @@
   display: block;
 }
 
-/* Subtle autoplay prompt pill */
-.cmp-autoplay-prompt {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 224, 150, 0.45);
-  background: rgba(10, 20, 40, 0.82);
-  color: #ffe8b0;
-  font-family: inherit;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  white-space: nowrap;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-  transition: opacity 0.25s ease, transform 0.2s ease, border-color 0.2s ease;
-}
-
-.cmp-autoplay-prompt:hover {
-  border-color: #ffd97d;
-  transform: translateY(-1px);
-}
-
-.cmp-autoplay-prompt[hidden] {
-  display: none;
-}
-
-@keyframes cmpPulse {
-  0%, 100% { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 215, 110, 0.22); }
-  50% { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 215, 110, 0.55); }
-}
-
-/* Mobile responsiveness */
 @media (max-width: 560px) {
-  #christmas-music-player {
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    right: calc(12px + env(safe-area-inset-right, 0px));
-  }
-
   .cmp-launcher {
-    width: 40px;
-    height: 40px;
-    font-size: 0.98rem;
-  }
-
-  .cmp-bar {
-    padding: 6px 10px;
-    gap: 6px;
-    max-width: calc(100vw - 24px);
-  }
-
-  .cmp-btn {
-    width: 28px;
-    height: 28px;
-    font-size: 0.74rem;
+    width: 44px;
+    height: 44px;
+    font-size: 1.05rem;
   }
 
   .cmp-volume {
@@ -276,7 +204,7 @@
   }
 
   .cmp-yt-host {
-    width: min(220px, calc(100vw - 28px));
+    width: min(220px, calc(100vw - 36px));
     height: 124px;
   }
 }
