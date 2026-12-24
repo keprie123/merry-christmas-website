@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Customize Your Christmas Greeting</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="customize-body" data-theme="midnight-navy">
+  <header class="editor-header">
+    <div class="editor-header-inner">
+      <a href="index.html" class="ghost-btn editor-back-btn">← Back to Greeting</a>
+      <h1 class="editor-title">✏️ Customize Your Christmas Greeting</h1>
+    </div>
+  </header>
+
+  <main class="editor-container">
+    <p class="editor-notice">
+      Changes are saved locally in your browser using <code>localStorage</code>. To update the live GitHub Pages site for all visitors, use <strong>Export Configuration</strong> and update <code>js/config.js</code> in your repository.
+    </p>
+
+    <!-- Live Animation Preview -->
+    <section class="editor-card editor-preview-card" aria-label="Live Animation Preview">
+      <div class="preview-canvas-wrap">
+        <canvas id="previewCanvas" aria-hidden="true"></canvas>
+        <div class="preview-label" id="previewStyleLabel">Classic Christmas Tree</div>
+      </div>
+    </section>
+
+    <form id="editorForm" class="editor-grid">
+      <!-- Personalization -->
+      <section class="editor-card">
+        <h2 class="editor-section-title">1. Personalization</h2>
+
+        <div class="input-group">
+          <label for="inputName" class="input-label">Recipient Name (Optional)</label>
+          <input
+            type="text"
+            id="inputName"
+            class="modal-input"
+            maxlength="50"
+            placeholder="Keprie"
+            autocomplete="name"
+          />
+          <span class="char-counter" id="inputNameCounter">0/50</span>
+        </div>
+
+        <div class="input-group">
+          <label for="senderName" class="input-label">Sender Name</label>
+          <input type="text" id="senderName" class="modal-input" maxlength="50" placeholder="Keprie Lomi" />
+        </div>
+
+        <div class="input-group">
+          <label for="greetingHeading" class="input-label">Christmas Greeting Heading</label>
+          <input type="text" id="greetingHeading" class="modal-input" maxlength="60" />
+        </div>
+
+        <div class="input-group">
+          <label for="greetingSubtitle" class="input-label">Greeting Subtitle / Wish</label>
+          <textarea id="greetingSubtitle" class="modal-textarea" rows="2" maxlength="160"></textarea>
+        </div>
+      </section>
+
+      <!-- Gift Surprise Customization -->
+      <section class="editor-card">
+        <h2 class="editor-section-title">2. Gift Surprise Customization</h2>
+
+        <div class="input-group">
+          <label for="giftTitle" class="input-label">Gift Title</label>
+          <input type="text" id="giftTitle" class="modal-input" maxlength="70" />
+        </div>
+
+        <div class="input-group">
+          <label for="giftSubtitle" class="input-label">Gift Subtitle</label>
+          <input type="text" id="giftSubtitle" class="modal-input" maxlength="100" />
+        </div>
+
+        <div class="input-group">
+          <label for="giftMessage" class="input-label">Gift Reveal Message (multiline supported)</label>
+          <textarea id="giftMessage" class="modal-textarea" rows="4" maxlength="500"></textarea>
+          <span class="char-counter" id="giftMessageCounter">0/500</span>
+        </div>
+
+        <div class="input-group">
+          <label for="giftSecondary" class="input-label">Optional Secondary Message</label>
+          <input type="text" id="giftSecondary" class="modal-input" maxlength="160" />
+        </div>
+
+        <div class="input-group">
+          <label for="giftFinalWish" class="input-label">Optional Final Christmas Wish</label>
+          <input type="text" id="giftFinalWish" class="modal-input" maxlength="140" />
+        </div>
+
+        <div class="input-group">
+          <label for="giftSignature" class="input-label">Gift Sender Signature</label>
+          <input type="text" id="giftSignature" class="modal-input" maxlength="80" />
+        </div>
+      </section>
+
+      <!-- Button Labels & UI Text -->
+      <section class="editor-card">
+        <h2 class="editor-section-title">3. Buttons & Navigation Text</h2>
+
+        <div class="input-group">
+          <label for="discoverButtonText" class="input-label">Surprise Button Text</label>
+          <input type="text" id="discoverButtonText" class="modal-input" maxlength="60" />
+        </div>
+
+        <div class="input-group">
+          <label for="giftHeading" class="input-label">Gift Discovery Heading</label>
+          <input type="text" id="giftHeading" class="modal-input" maxlength="80" />
+        </div>
+
+        <div class="editor-two-col">
+          <div class="input-group">
+            <label for="replayButtonText" class="input-label">Replay Button</label>
+            <input type="text" id="replayButtonText" class="modal-input" maxlength="30" />
+          </div>
+          <div class="input-group">
+            <label for="returnToWelcomeText" class="input-label">Return Button</label>
+            <input type="text" id="returnToWelcomeText" class="modal-input" maxlength="30" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Animation Styles & Festive Effects -->
+      <section class="editor-card">
+        <h2 class="editor-section-title">4. Animation Style & Effects</h2>
+
+        <div class="input-group">
+          <label for="animationStyle" class="input-label">Animation Style</label>
+          <select id="animationStyle" class="modal-input">
+            <option value="classic-tree">Classic Christmas Tree (Default)</option>
+            <option value="magical-snowfall">Magical Snowfall</option>
+            <option value="santas-arrival">Santa's Arrival</option>
+            <option value="christmas-lights">Christmas Lights</option>
+            <option value="gift-reveal">Gift Reveal</option>
+            <option value="snow-globe">Snow Globe</option>
+            <option value="golden-christmas">Golden Christmas</option>
+          </select>
+        </div>
+
+        <div class="editor-two-col">
+          <div class="input-group">
+            <label for="themeSelect" class="input-label">Background Theme</label>
+            <select id="themeSelect" class="modal-input">
+              <option value="midnight-navy">Midnight Navy</option>
+              <option value="winter-pine">Winter Pine</option>
+              <option value="royal-burgundy">Royal Burgundy</option>
+              <option value="champagne-gold">Champagne Gold</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <label for="intensitySelect" class="input-label">Animation Intensity</label>
+            <select id="intensitySelect" class="modal-input">
+              <option value="minimal">Minimal</option>
+              <option value="balanced">Balanced</option>
+              <option value="magical">Magical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-grid">
+          <label class="toggle-item"><input type="checkbox" id="toggleSnowfall" /> Snowfall</label>
+          <label class="toggle-item"><input type="checkbox" id="toggleParticles" /> Particle Effects</label>
+          <label class="toggle-item"><input type="checkbox" id="toggleLights" /> Tree Lights</label>
+          <label class="toggle-item"><input type="checkbox" id="toggleConfetti" /> Confetti / Fireworks</label>
+        </div>
+
+        <div class="input-group">
+          <label for="glowIntensity" class="input-label">Glow Intensity</label>
+          <input type="range" id="glowIntensity" min="0.2" max="1.4" step="0.1" />
+        </div>
+      </section>
+    </form>
+
+    <p id="editorFeedback" class="editor-feedback" role="status" aria-live="polite"></p>
+
+    <div class="editor-actions">
+      <button type="button" id="saveChangesBtn" class="cta-btn cta-btn--compact">💾 Save Changes</button>
+      <button type="button" id="previewGreetingBtn" class="ghost-btn">▶ Preview Greeting</button>
+      <button type="button" id="previewGiftBtn" class="ghost-btn">🎁 Preview Gift</button>
+      <button type="button" id="exportConfigBtn" class="ghost-btn">⬇ Export JSON</button>
+      <label class="ghost-btn file-import-label">
+        ⬆ Import JSON
+        <input type="file" id="importConfigInput" accept="application/json" hidden />
+      </label>
+      <button type="button" id="resetDefaultBtn" class="ghost-btn">↺ Reset to Default</button>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/customize.js"></script>
+</body>
+</html>

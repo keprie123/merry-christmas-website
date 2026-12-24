@@ -8,101 +8,21 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/music-player.css" />
 </head>
-<body>
+<body data-theme="midnight-navy">
   <canvas id="canvas" aria-hidden="true"></canvas>
 
   <!-- Bottom-Left Floating Customization Pencil Button -->
   <div class="customizer-container">
-    <button
-      type="button"
+    <a
+      href="customize.html"
       id="customizationBtn"
       class="float-pencil-btn"
-      aria-haspopup="dialog"
-      aria-controls="customizationModal"
-      aria-expanded="false"
       aria-label="Customize Your Christmas Greeting"
       title="Customize Your Christmas Greeting"
     >
       <span class="pencil-icon" aria-hidden="true">✏️</span>
-    </button>
+    </a>
     <span class="tooltip-text" role="tooltip">Customize Your Christmas Greeting</span>
-  </div>
-
-  <!-- Customization Popup Modal (Hidden by default) -->
-  <div
-    id="customizationModal"
-    class="modal-overlay"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modalTitle"
-    aria-hidden="true"
-  >
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 id="modalTitle" class="modal-title">
-          <span class="modal-title-icon" aria-hidden="true">✏️</span>
-          <span>Customize Your Christmas Greeting</span>
-        </h2>
-        <button
-          type="button"
-          id="modalCloseX"
-          class="modal-close-x"
-          aria-label="Close customization dialog"
-        >&times;</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="input-group">
-          <label for="inputName" class="input-label">
-            <span aria-hidden="true">👤</span> Your Name
-          </label>
-          <input
-            type="text"
-            id="inputName"
-            class="modal-input"
-            maxlength="50"
-            placeholder="KEPRIE"
-            autocomplete="name"
-          />
-          <span class="char-counter" id="nameCounter">0/50</span>
-        </div>
-
-        <div class="input-group">
-          <label for="inputMessage" class="input-label">
-            <span aria-hidden="true">💬</span> Your Christmas Message
-          </label>
-          <textarea
-            id="inputMessage"
-            class="modal-textarea"
-            maxlength="200"
-            rows="4"
-            placeholder="Wishing you a magical Christmas filled with happiness, love, and beautiful memories!"
-          ></textarea>
-          <span class="char-counter" id="messageCounter">0/200</span>
-        </div>
-
-        <p id="modalFeedback" class="modal-feedback" role="status" aria-live="polite"></p>
-
-        <div class="modal-divider" aria-hidden="true">
-          <span class="divider-snowflake">❄</span>
-        </div>
-
-        <div class="modal-actions">
-          <button type="button" id="modalSaveBtn" class="modal-btn modal-btn--primary">
-            <span aria-hidden="true">💾</span> Save Changes
-          </button>
-          <button type="button" id="modalPreviewBtn" class="modal-btn modal-btn--secondary">
-            <span aria-hidden="true">▶</span> Preview Greeting
-          </button>
-          <button type="button" id="modalResetBtn" class="modal-btn modal-btn--secondary">
-            <span aria-hidden="true">↺</span> Reset to Default
-          </button>
-          <button type="button" id="modalCloseBtn" class="modal-btn modal-btn--ghost">
-            <span aria-hidden="true">✕</span> Close
-          </button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- Bottom-Right Floating Music Player -->
@@ -115,6 +35,7 @@
       <div class="tree-space" aria-hidden="true"></div>
 
       <div class="overlay">
+        <p id="recipientLine" class="recipient-line" hidden></p>
         <h1 id="greeting">Merry Christmas</h1>
         <p id="subtitle">Wishing you warmth, joy, and a bright year ahead ✨</p>
         <p id="fromLine">— From Keprie Lomi</p>
@@ -122,14 +43,13 @@
         <div class="stage-actions">
           <button type="button" id="discoverBtn" class="cta-btn">
             <span aria-hidden="true">🎁</span>
-            <span>Discover Your Christmas Surprise</span>
+            <span id="discoverBtnText">Discover Your Christmas Surprise</span>
           </button>
-          <button type="button" id="replayBtn" class="ghost-btn replay-inline-btn" aria-label="Replay Christmas tree animation">
+          <button type="button" id="replayBtn" class="ghost-btn replay-inline-btn" aria-label="Replay Christmas animation">
             Replay
           </button>
         </div>
 
-        <!-- Inline Share Bar (Cleanly aligned below Replay) -->
         <div class="share-bar" role="group" aria-label="Share this Christmas greeting">
           <button type="button" id="copyLinkBtn" class="share-btn" aria-label="Copy website link">
             <span aria-hidden="true">🔗</span> Copy Link
@@ -145,9 +65,9 @@
     <!-- STAGE 2: OPEN YOUR GIFT -->
     <section id="stage-gift" class="stage" aria-labelledby="giftHeading" hidden>
       <div class="stage-panel">
-        <p class="stage-kicker">Stage 2</p>
+        <p class="stage-kicker">A Special Surprise</p>
         <h2 id="giftHeading" class="stage-heading">A little surprise is waiting for you...</h2>
-        <p class="stage-hint">Tap the gift box to open it</p>
+        <p id="giftHint" class="stage-hint">Tap the gift box to open it</p>
 
         <div class="gift-scene">
           <div class="gift-glow" aria-hidden="true"></div>
@@ -175,9 +95,12 @@
     <section id="stage-message" class="stage" aria-labelledby="cardHeading" hidden>
       <article class="greeting-card">
         <div class="card-star" aria-hidden="true">✦</div>
-        <h2 id="cardHeading" class="card-title">Merry Christmas!</h2>
+        <h2 id="cardHeading" class="card-title">A Little Christmas Magic</h2>
+        <p id="cardSubtitle" class="card-subtitle"></p>
         <div id="cardLines" class="card-lines"></div>
-        <p id="cardSignature" class="card-signature">— From Keprie Lomi</p>
+        <p id="cardSecondary" class="card-secondary" hidden></p>
+        <p id="cardFinalWish" class="card-final-wish" hidden></p>
+        <p id="cardSignature" class="card-signature">With love, Keprie Lomi</p>
 
         <div class="card-actions">
           <button type="button" id="replayExperienceBtn" class="cta-btn cta-btn--compact">
@@ -191,6 +114,8 @@
     </section>
   </main>
 
+  <script src="js/config.js"></script>
+  <script src="js/animations.js"></script>
   <script src="js/script.js"></script>
   <script src="js/music-player.js"></script>
 </body>
