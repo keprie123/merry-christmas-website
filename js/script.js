@@ -13,7 +13,6 @@
   const replayBtn = document.getElementById('replayBtn');
 
   const stageWelcome = document.getElementById('stage-welcome');
-  const stageGift = document.getElementById('stage-gift');
   const stageMessage = document.getElementById('stage-message');
 
   const recipientLineEl = document.getElementById('recipientLine');
@@ -23,22 +22,23 @@
   const discoverBtn = document.getElementById('discoverBtn');
   const discoverBtnText = document.getElementById('discoverBtnText');
 
-  const giftHeadingEl = document.getElementById('giftHeading');
-  const giftHintEl = document.getElementById('giftHint');
   const giftBoxes = Array.from(document.querySelectorAll('.gift-box[data-gift-index]'));
-  const backFromGiftBtn = document.getElementById('backFromGiftBtn');
 
-  const cardGiftBadgeEl = document.getElementById('cardGiftBadge');
   const cardHeadingEl = document.getElementById('cardHeading');
   const cardSubtitleEl = document.getElementById('cardSubtitle');
-  const cardGiftMessageTextEl = document.getElementById('cardGiftMessageText');
   const cardLinesEl = document.getElementById('cardLines');
   const cardSecondaryEl = document.getElementById('cardSecondary');
   const cardFinalWishEl = document.getElementById('cardFinalWish');
   const cardSignatureEl = document.getElementById('cardSignature');
-  const backToGiftsBtn = document.getElementById('backToGiftsBtn');
   const replayExperienceBtn = document.getElementById('replayExperienceBtn');
   const backToWelcomeBtn = document.getElementById('backToWelcomeBtn');
+
+  const giftModal = document.getElementById('giftModal');
+  const giftModalBadge = document.getElementById('giftModalBadge');
+  const giftModalIcon = document.getElementById('giftModalIcon');
+  const giftModalMessage = document.getElementById('giftModalMessage');
+  const giftModalCloseBtn = document.getElementById('giftModalCloseBtn');
+  const giftModalBackBtn = document.getElementById('giftModalBackBtn');
 
   const shareNativeBtn = document.getElementById('shareNativeBtn');
   const copyLinkBtn = document.getElementById('copyLinkBtn');
@@ -61,9 +61,6 @@
     fromLineEl.textContent = `${config.greeting.fromPrefix}${sender}`;
     discoverBtnText.textContent = config.greeting.discoverButtonText;
     replayBtn.textContent = config.greeting.replayButtonText;
-    giftHeadingEl.textContent = config.greeting.giftHeading;
-    giftHintEl.textContent = config.greeting.giftHint;
-    backFromGiftBtn.textContent = config.greeting.backToTreeText;
     replayExperienceBtn.textContent = config.greeting.replayExperienceText;
     backToWelcomeBtn.textContent = config.greeting.returnToWelcomeText;
 
@@ -100,7 +97,8 @@
     overlay.classList.add('show');
   }, config.animation.style === 'classic-tree' ? 950 : 250);
 
-  // --- Stage Management ---
+  // --- Stage & Gift Management ---
+  let isGiftOpening = false;
   let cardTimers = [];
 
   function clearCardTimers() {
@@ -109,7 +107,7 @@
   }
 
   function showStage(targetStage) {
-    [stageWelcome, stageGift, stageMessage].forEach((stage) => {
+    [stageWelcome, stageMessage].forEach((stage) => {
       const active = stage === targetStage;
       stage.classList.toggle('stage--active', active);
       stage.hidden = !active;
@@ -119,18 +117,20 @@
   }
 
   function resetGiftBoxes() {
-    giftBoxes.forEach((box) => box.classList.remove('gift-box--opening'));
+    isGiftOpening = false;
+    giftBoxes.forEach((box) => {
+      box.classList.remove('gift-box--magic-open', 'gift-box--snow-open', 'gift-box--finale-open');
+    });
+    [1, 2, 3].forEach((n) => {
+      const el = document.getElementById(`giftSparkles${n}`);
+      if (el) el.innerHTML = '';
+    });
   }
 
-  function renderGiftMessage(giftIndex) {
+  function renderMainMessage() {
     clearCardTimers();
     cardLinesEl.innerHTML = '';
     cardSignatureEl.classList.remove('card-signature--visible');
-
-    const safeIndex = Math.max(0, Math.min(2, giftIndex));
-    const giftMsg = config.gift.messages[safeIndex] || C.DEFAULT_CONFIG.gift.messages[safeIndex];
-    cardGiftBadgeEl.textContent = `Gift ${safeIndex + 1} Opened`;
-    cardGiftMessageTextEl.textContent = giftMsg;
 
     const rawLines = (config.gift.message || '')
       .split('\n')
@@ -142,64 +142,108 @@
       p.className = 'card-line';
       p.textContent = line;
       cardLinesEl.appendChild(p);
-      const t = setTimeout(() => p.classList.add('card-line--visible'), 220 + idx * 380);
+      const t = setTimeout(() => p.classList.add('card-line--visible'), 200 + idx * 320);
       cardTimers.push(t);
     });
 
     const sigTimer = setTimeout(() => {
       cardSignatureEl.classList.add('card-signature--visible');
-    }, 300 + rawLines.length * 380);
+    }, 280 + rawLines.length * 320);
     cardTimers.push(sigTimer);
   }
 
-  function burstSparkles(sparkleContainer) {
+  function burstSparkles(sparkleContainer, isSnow = false) {
     if (!sparkleContainer) return;
     sparkleContainer.innerHTML = '';
-    for (let i = 0; i < 16; i += 1) {
+    const count = isSnow ? 14 : 16;
+    for (let i = 0; i < count; i += 1) {
       const dot = document.createElement('span');
-      dot.className = 'gift-sparkle';
-      const angle = (Math.PI * 2 * i) / 16;
-      const dist = 58 + Math.random() * 44;
+      dot.className = isSnow ? 'gift-snowflake' : 'gift-sparkle';
+      if (isSnow) dot.textContent = '❄';
+      const angle = (Math.PI * 2 * i) / count;
+      const dist = 42 + Math.random() * 44;
       dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
       dot.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
       sparkleContainer.appendChild(dot);
     }
   }
 
+  function openGiftModal(giftIndex) {
+    const safeIndex = Math.max(0, Math.min(2, giftIndex));
+    const msg = config.gift.messages[safeIndex] || C.DEFAULT_CONFIG.gift.messages[safeIndex];
+    giftModalBadge.textContent = `GIFT ${safeIndex + 1} OPENED`;
+    giftModalIcon.textContent = ['🎁', '🎄', '✨'][safeIndex];
+    giftModalMessage.textContent = msg;
+    giftModal.hidden = false;
+    giftModalCloseBtn.focus({ preventScroll: true });
+  }
+
+  function closeGiftModal() {
+    giftModal.hidden = true;
+    resetGiftBoxes();
+  }
+
   function replayExperience() {
     clearCardTimers();
-    resetGiftBoxes();
+    closeGiftModal();
     showStage(stageWelcome);
     overlay.classList.remove('show');
     engine.replay();
     setTimeout(() => overlay.classList.add('show'), 350);
   }
 
+  // --- Event Listeners ---
   discoverBtn.addEventListener('click', () => {
     resetGiftBoxes();
-    showStage(stageGift);
+    showStage(stageMessage);
+    renderMainMessage();
   });
 
-  backFromGiftBtn.addEventListener('click', () => showStage(stageWelcome));
-  backToGiftsBtn.addEventListener('click', () => {
-    resetGiftBoxes();
-    showStage(stageGift);
+  backToWelcomeBtn.addEventListener('click', () => {
+    closeGiftModal();
+    showStage(stageWelcome);
   });
-  backToWelcomeBtn.addEventListener('click', () => showStage(stageWelcome));
+
   replayBtn.addEventListener('click', replayExperience);
   replayExperienceBtn.addEventListener('click', replayExperience);
 
+  giftModalCloseBtn.addEventListener('click', closeGiftModal);
+  giftModalBackBtn.addEventListener('click', closeGiftModal);
+  giftModal.addEventListener('click', (e) => {
+    if (e.target === giftModal) closeGiftModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !giftModal.hidden) closeGiftModal();
+  });
+
   giftBoxes.forEach((box) => {
     box.addEventListener('click', () => {
-      if (box.classList.contains('gift-box--opening')) return;
+      if (isGiftOpening) return;
+      isGiftOpening = true;
       const idx = Number(box.dataset.giftIndex || 0);
-      box.classList.add('gift-box--opening');
-      burstSparkles(document.getElementById(`giftSparkles${idx + 1}`));
-      setTimeout(() => {
-        showStage(stageMessage);
-        renderGiftMessage(idx);
-        engine.triggerGiftCelebration();
-      }, 650);
+      const sparklesEl = document.getElementById(`giftSparkles${idx + 1}`);
+
+      if (idx === 0) {
+        // Gift 1 — Magical Opening
+        box.classList.add('gift-box--magic-open');
+        burstSparkles(sparklesEl, false);
+        setTimeout(() => openGiftModal(0), 620);
+      } else if (idx === 1) {
+        // Gift 2 — Snowstorm Reveal
+        box.classList.add('gift-box--snow-open');
+        burstSparkles(sparklesEl, true);
+        setTimeout(() => openGiftModal(1), 820);
+      } else {
+        // Gift 3 — Grand Finale
+        box.classList.add('gift-box--finale-open');
+        burstSparkles(sparklesEl, false);
+        if (typeof engine.triggerGrandFinale === 'function') {
+          engine.triggerGrandFinale();
+        } else {
+          engine.triggerGiftCelebration();
+        }
+        setTimeout(() => openGiftModal(2), 900);
+      }
     });
   });
 

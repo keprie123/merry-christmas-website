@@ -27,7 +27,7 @@
     <span class="tooltip-text" role="tooltip">Customize Your Christmas Greeting</span>
   </div>
 
-  <!-- Bottom-Right Floating Music Player -->
+  <!-- Top-Right Floating Music Player -->
   <div id="music-player-root"></div>
 
   <!-- Main Scrollable Experience -->
@@ -68,19 +68,28 @@
       </div>
     </section>
 
-    <!-- STAGE 2: OPEN YOUR 3 SURPRISE GIFTS -->
-    <section id="stage-gift" class="stage" aria-labelledby="giftHeading" hidden>
-      <div class="stage-panel stage-panel--gifts">
-        <p class="stage-kicker">3 Special Surprises</p>
-        <h2 id="giftHeading" class="stage-heading">Three little surprises are waiting for you...</h2>
-        <p id="giftHint" class="stage-hint">Tap each gift box to reveal its message</p>
+    <!-- STAGE 2: MAIN CHRISTMAS MESSAGE + 3 INTERACTIVE GIFTS -->
+    <section id="stage-message" class="stage" aria-labelledby="cardHeading" hidden>
+      <article class="greeting-card greeting-card--main">
+        <div class="card-star" aria-hidden="true">✦</div>
+        <h2 id="cardHeading" class="card-title">A Little Christmas Magic</h2>
+        <p id="cardSubtitle" class="card-subtitle"></p>
 
-        <div class="gifts-grid">
+        <div class="card-message-panel">
+          <div id="cardLines" class="card-lines"></div>
+          <p id="cardSecondary" class="card-secondary" hidden></p>
+          <p id="cardFinalWish" class="card-final-wish" hidden></p>
+          <p id="cardSignature" class="card-signature">With love, Keprie Lomi</p>
+        </div>
+
+        <!-- Three Interactive Gift Boxes Directly Underneath -->
+        <div class="gifts-grid gifts-grid--inline" role="group" aria-label="Choose a Christmas gift">
           <div class="gift-item">
             <div class="gift-scene gift-scene--compact">
-              <div class="gift-glow" aria-hidden="true"></div>
+              <div class="gift-glow gift-glow--gold" aria-hidden="true"></div>
               <div class="gift-sparkles" id="giftSparkles1" aria-hidden="true"></div>
               <button type="button" class="gift-box gift-box--red" data-gift-index="0" aria-label="Open Gift 1">
+                <span class="gift-inner-light" aria-hidden="true"></span>
                 <span class="gift-lid" aria-hidden="true">
                   <span class="gift-lid-ribbon"></span>
                   <span class="gift-bow gift-bow--left"></span>
@@ -98,7 +107,7 @@
 
           <div class="gift-item">
             <div class="gift-scene gift-scene--compact">
-              <div class="gift-glow" aria-hidden="true"></div>
+              <div class="gift-glow gift-glow--frost" aria-hidden="true"></div>
               <div class="gift-sparkles" id="giftSparkles2" aria-hidden="true"></div>
               <button type="button" class="gift-box gift-box--emerald" data-gift-index="1" aria-label="Open Gift 2">
                 <span class="gift-lid" aria-hidden="true">
@@ -118,9 +127,10 @@
 
           <div class="gift-item">
             <div class="gift-scene gift-scene--compact">
-              <div class="gift-glow" aria-hidden="true"></div>
+              <div class="gift-glow gift-glow--royal" aria-hidden="true"></div>
               <div class="gift-sparkles" id="giftSparkles3" aria-hidden="true"></div>
               <button type="button" class="gift-box gift-box--navy" data-gift-index="2" aria-label="Open Gift 3">
+                <span class="gift-inner-light" aria-hidden="true"></span>
                 <span class="gift-lid" aria-hidden="true">
                   <span class="gift-lid-ribbon"></span>
                   <span class="gift-bow gift-bow--left"></span>
@@ -137,43 +147,29 @@
           </div>
         </div>
 
-        <button type="button" id="backFromGiftBtn" class="ghost-btn">← Back to Tree</button>
-      </div>
-    </section>
-
-    <!-- STAGE 3: SPECIAL CHRISTMAS MESSAGE & REVEALED GIFT -->
-    <section id="stage-message" class="stage" aria-labelledby="cardHeading" hidden>
-      <article class="greeting-card">
-        <div class="card-star" aria-hidden="true">✦</div>
-        <p id="cardGiftBadge" class="stage-kicker">Gift 1 Opened</p>
-        <h2 id="cardHeading" class="card-title">A Little Christmas Magic</h2>
-        <p id="cardSubtitle" class="card-subtitle"></p>
-
-        <div id="cardGiftMessageBox" class="card-gift-box">
-          <p id="cardGiftMessageText" class="card-gift-text"></p>
-        </div>
-
-        <div id="cardLines" class="card-lines"></div>
-        <p id="cardSecondary" class="card-secondary" hidden></p>
-        <p id="cardFinalWish" class="card-final-wish" hidden></p>
-        <p id="cardSignature" class="card-signature">With love, Keprie Lomi</p>
-
-        <div class="card-actions">
-          <button type="button" id="backToGiftsBtn" class="cta-btn cta-btn--compact">
-            🎁 Open Another Gift
+        <div class="card-actions-row card-actions-row--bottom">
+          <button type="button" id="replayExperienceBtn" class="ghost-btn">
+            Replay Experience
           </button>
-          <div class="card-actions-row">
-            <button type="button" id="replayExperienceBtn" class="ghost-btn">
-              Replay Experience
-            </button>
-            <button type="button" id="backToWelcomeBtn" class="ghost-btn">
-              Return to Welcome
-            </button>
-          </div>
+          <button type="button" id="backToWelcomeBtn" class="ghost-btn">
+            Return to Welcome
+          </button>
         </div>
       </article>
     </section>
   </main>
+
+  <!-- Gift Reveal Modal Overlay -->
+  <div id="giftModal" class="gift-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="giftModalBadge" hidden>
+    <div class="gift-modal-card">
+      <div class="card-star" aria-hidden="true">✨</div>
+      <p id="giftModalBadge" class="stage-kicker">GIFT 1 OPENED</p>
+      <div id="giftModalIcon" class="gift-modal-icon" aria-hidden="true">🎁</div>
+      <p id="giftModalMessage" class="gift-modal-text"></p>
+      <button type="button" id="giftModalCloseBtn" class="gift-modal-close-btn">Close</button>
+      <button type="button" id="giftModalBackBtn" class="gift-modal-back-link">← Back to Gift Boxes</button>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <script src="js/config.js"></script>

@@ -312,6 +312,34 @@
       launchFirework(width * 0.7, height * 0.28);
     }
 
+    function triggerGrandFinale() {
+      const fx = getEffects();
+      if (reducedMotionQuery.matches || !fx.confetti) return;
+
+      // Multi-burst fireworks on the existing canvas
+      launchFirework(width * 0.25, height * 0.25);
+      launchFirework(width * 0.75, height * 0.22);
+      setTimeout(() => launchFirework(width * 0.5, height * 0.18), 260);
+      setTimeout(() => launchFirework(width * 0.2, height * 0.35), 520);
+      setTimeout(() => launchFirework(width * 0.8, height * 0.32), 680);
+
+      // Intensified confetti burst if library is loaded
+      if (typeof window.confetti === 'function') {
+        try {
+          window.confetti({
+            particleCount: 110,
+            spread: 95,
+            origin: { y: 0.58 },
+            colors: [fx.primaryColor, fx.secondaryColor, '#2ec47b', '#fff6dc', '#70d6ff']
+          });
+          setTimeout(() => {
+            window.confetti({ particleCount: 70, angle: 60, spread: 65, origin: { x: 0, y: 0.65 } });
+            window.confetti({ particleCount: 70, angle: 120, spread: 65, origin: { x: 1, y: 0.65 } });
+          }, 300);
+        } catch { /* fallback already launched fireworks */ }
+      }
+    }
+
     function drawFireworks(fx) {
       for (let i = fireworks.length - 1; i >= 0; i--) {
         const f = fireworks[i];
@@ -377,6 +405,7 @@
       setDimmed: (val) => { isDimmed = Boolean(val); },
       launchFirework,
       triggerGiftCelebration,
+      triggerGrandFinale,
       destroy: () => {
         stop();
         window.removeEventListener('resize', onResize);
