@@ -71,7 +71,7 @@
 
   function initAnimationControls(config, onChange) {
     const presetContainer = document.getElementById('presetCards');
-    if (!presetContainer) return;
+    if (!presetContainer) return null;
 
     const controls = {
       snowfall: document.getElementById('toggleSnowfall'),
@@ -135,12 +135,12 @@
       renderPresetCards(activeStyle);
 
       if (controls.snowfall) controls.snowfall.checked = fx.snowfall !== false;
-      if (controls.snowSpeed) controls.snowSpeed.value = fx.snowSpeed ?? 1;
-      if (controls.snowDensity) controls.snowDensity.value = fx.snowDensity ?? 1;
-      if (controls.snowSize) controls.snowSize.value = fx.snowSize ?? 1;
+      if (controls.snowSpeed) controls.snowSpeed.value = fx.snowSpeed ?? 0.9;
+      if (controls.snowDensity) controls.snowDensity.value = fx.snowDensity ?? 1.0;
+      if (controls.snowSize) controls.snowSize.value = fx.snowSize ?? 1.0;
       if (controls.particles) controls.particles.checked = fx.particles !== false;
       if (controls.sparkleIntensity) controls.sparkleIntensity.value = fx.sparkleIntensity ?? 0.9;
-      if (controls.particleCount) controls.particleCount.value = fx.particleCount ?? 1;
+      if (controls.particleCount) controls.particleCount.value = fx.particleCount ?? 1.0;
       if (controls.treeLights) controls.treeLights.checked = fx.treeLights !== false;
       if (controls.lightBrightness) controls.lightBrightness.value = fx.lightBrightness ?? 1.05;
       if (controls.twinkleSpeed) controls.twinkleSpeed.value = fx.twinkleSpeed ?? 0.9;

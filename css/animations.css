@@ -1,38 +1,26 @@
-/* ==========================================================================
-   Christmas Animations & Effects (css/animations.css)
-   ========================================================================== */
-
 :root {
   --anim-accent: #ffd97d;
   --anim-secondary: #ff5e6c;
-  --anim-glow-strength: 0.85;
+  --anim-glow-strength: 0.95;
   --anim-twinkle-duration: 2.8s;
 }
 
-/* Soft ambient breathing glow behind main canvas */
 .ambient-glow {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   background: radial-gradient(
-    circle at 50% 35%,
+    circle at 50% 30%,
     rgba(255, 217, 125, calc(0.14 * var(--anim-glow-strength))),
-    transparent 62%
+    transparent 60%
   );
   animation: ambientPulse 6s ease-in-out infinite;
 }
 
 @keyframes ambientPulse {
-  0%, 100% { opacity: 0.7; transform: scale(1); }
+  0%, 100% { opacity: 0.72; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.04); }
-}
-
-/* Preset-specific subtle atmosphere classes */
-body[data-anim-style="magical-wonderland"] .overlay #greeting {
-  text-shadow:
-    0 0 calc(14px * var(--anim-glow-strength)) rgba(255, 217, 125, 0.9),
-    0 0 calc(32px * var(--anim-glow-strength)) rgba(255, 185, 80, 0.55);
 }
 
 body[data-anim-style="classic-snowfall"] .ambient-glow {
@@ -40,21 +28,15 @@ body[data-anim-style="classic-snowfall"] .ambient-glow {
 }
 
 body[data-anim-style="twinkling-lights"] .ambient-glow {
-  background: radial-gradient(circle at 50% 40%, rgba(255, 200, 110, 0.2), transparent 60%);
+  background: radial-gradient(circle at 50% 32%, rgba(255, 200, 110, 0.2), transparent 60%);
   animation: twinkleAtmosphere var(--anim-twinkle-duration) ease-in-out infinite;
-}
-
-body[data-anim-style="sparkles-magic"] .overlay #greeting {
-  text-shadow:
-    0 0 calc(18px * var(--anim-glow-strength)) rgba(255, 230, 140, 0.95),
-    0 0 calc(40px * var(--anim-glow-strength)) rgba(255, 205, 90, 0.65);
 }
 
 body[data-anim-style="festive-celebration"] .ambient-glow {
   background:
-    radial-gradient(circle at 25% 30%, rgba(255, 94, 108, 0.14), transparent 45%),
-    radial-gradient(circle at 75% 30%, rgba(88, 196, 255, 0.12), transparent 45%),
-    radial-gradient(circle at 50% 50%, rgba(255, 217, 125, 0.14), transparent 55%);
+    radial-gradient(circle at 25% 28%, rgba(255, 94, 108, 0.14), transparent 45%),
+    radial-gradient(circle at 75% 28%, rgba(88, 196, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 50% 42%, rgba(255, 217, 125, 0.14), transparent 55%);
 }
 
 @keyframes twinkleAtmosphere {
@@ -62,7 +44,6 @@ body[data-anim-style="festive-celebration"] .ambient-glow {
   50% { opacity: 1; }
 }
 
-/* Gift box glow enhancement */
 .gift-box {
   filter: drop-shadow(0 0 calc(20px * var(--anim-glow-strength)) rgba(255, 217, 125, 0.35));
   transition: transform 0.35s ease, filter 0.35s ease;
@@ -73,7 +54,5 @@ body[data-anim-style="festive-celebration"] .ambient-glow {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-glow {
-    animation: none !important;
-  }
+  .ambient-glow { animation: none !important; }
 }

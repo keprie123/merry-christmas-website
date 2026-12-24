@@ -4,13 +4,11 @@
   const MAX_URL_LENGTH = 1900;
 
   const VALID_STYLES = [
-    'classic-tree',
-    'magical-snowfall',
-    'santas-arrival',
-    'christmas-lights',
-    'gift-reveal',
-    'snow-globe',
-    'golden-christmas'
+    'magical-wonderland',
+    'classic-snowfall',
+    'twinkling-lights',
+    'sparkles-magic',
+    'festive-celebration'
   ];
 
   const VALID_THEMES = [
@@ -54,17 +52,24 @@
       message: 'Merry Christmas! 🎄 I made a personalized Christmas greeting for you. Open this link!'
     },
     animation: {
-      style: 'classic-tree',
-      intensity: 'balanced',
+      style: 'magical-wonderland',
       theme: 'midnight-navy'
     },
     effects: {
       snowfall: true,
+      snowSpeed: 0.9,
+      snowDensity: 1.0,
+      snowSize: 1.0,
       particles: true,
+      sparkleIntensity: 0.9,
+      particleCount: 1.0,
       treeLights: true,
+      lightBrightness: 1.05,
+      twinkleSpeed: 0.9,
+      glowIntensity: 1.0,
       confetti: true,
-      glowIntensity: 0.85,
-      soundEffects: false
+      primaryColor: '#ffd97d',
+      secondaryColor: '#ff5e6c'
     }
   };
 
@@ -82,10 +87,6 @@
     return `With love, ${clean}`;
   }
 
-  /**
-   * Builds a shareable URL using URLSearchParams.
-   * No localStorage is used.
-   */
   function buildShareUrl(cfg, baseUrl) {
     const url = new URL(baseUrl);
     const params = new URLSearchParams();
@@ -98,9 +99,6 @@
     const giftTitle = cleanParam(cfg.gift?.title, 70);
     const style = cleanParam(cfg.animation?.style, 40);
     const theme = cleanParam(cfg.animation?.theme, 40);
-    const g1 = cleanParam(cfg.gift?.messages?.[0], 200);
-    const g2 = cleanParam(cfg.gift?.messages?.[1], 200);
-    const g3 = cleanParam(cfg.gift?.messages?.[2], 200);
 
     if (sender) params.set('from', sender);
     if (recipient) params.set('to', recipient);
@@ -112,17 +110,12 @@
       params.set('theme', theme);
     }
 
-    const giftEntries = [
-      ['gift1', g1, DEFAULT_CONFIG.gift.messages[0]],
-      ['gift2', g2, DEFAULT_CONFIG.gift.messages[1]],
-      ['gift3', g3, DEFAULT_CONFIG.gift.messages[2]]
-    ];
-
-    for (const [key, val, defVal] of giftEntries) {
-      if (val && val !== defVal) {
+    ['gift1', 'gift2', 'gift3'].forEach((key, idx) => {
+      const val = cleanParam(cfg.gift?.messages?.[idx], 200);
+      if (val && val !== DEFAULT_CONFIG.gift.messages[idx]) {
         params.set(key, val);
       }
-    }
+    });
 
     const optionalEntries = [
       ['heading', heading, DEFAULT_CONFIG.greeting.heading],
@@ -144,11 +137,6 @@
     return url.toString();
   }
 
-  /**
-   * Configuration priority:
-   * 1. URL query parameters
-   * 2. DEFAULT_CONFIG
-   */
   function loadConfigFromUrl(search = window.location.search) {
     const cfg = deepClone(DEFAULT_CONFIG);
     if (!search) return cfg;
@@ -160,57 +148,41 @@
       return cfg;
     }
 
-    if (params.has('to')) {
-      cfg.personal.recipientName = cleanParam(params.get('to'), 50);
-    }
-
+    if (params.has('to')) cfg.personal.recipientName = cleanParam(params.get('to'), 50);
     if (params.has('from')) {
       const sender = cleanParam(params.get('from'), 50);
       if (sender) cfg.personal.senderName = sender;
     }
-
     if (params.has('heading')) {
-      const heading = cleanParam(params.get('heading'), 60);
-      if (heading) cfg.greeting.heading = heading;
+      const h = cleanParam(params.get('heading'), 60);
+      if (h) cfg.greeting.heading = h;
     }
-
     if (params.has('sub')) {
-      const sub = cleanParam(params.get('sub'), 160);
-      if (sub) cfg.greeting.subtitle = sub;
+      const s = cleanParam(params.get('sub'), 160);
+      if (s) cfg.greeting.subtitle = s;
     }
-
     const rawMsg = params.has('message') ? params.get('message') : params.get('msg');
     if (rawMsg !== null) {
-      const msg = cleanParam(rawMsg, 400);
-      if (msg) cfg.gift.message = msg;
+      const m = cleanParam(rawMsg, 400);
+      if (m) cfg.gift.message = m;
     }
-
     if (params.has('title')) {
-      const title = cleanParam(params.get('title'), 70);
-      if (title) cfg.gift.title = title;
+      const t = cleanParam(params.get('title'), 70);
+      if (t) cfg.gift.title = t;
     }
-
-    if (params.has('gift1')) {
-      const g1 = cleanParam(params.get('gift1'), 200);
-      if (g1) cfg.gift.messages[0] = g1;
-    }
-    if (params.has('gift2')) {
-      const g2 = cleanParam(params.get('gift2'), 200);
-      if (g2) cfg.gift.messages[1] = g2;
-    }
-    if (params.has('gift3')) {
-      const g3 = cleanParam(params.get('gift3'), 200);
-      if (g3) cfg.gift.messages[2] = g3;
-    }
-
+    ['gift1', 'gift2', 'gift3'].forEach((key, idx) => {
+      if (params.has(key)) {
+        const g = cleanParam(params.get(key), 200);
+        if (g) cfg.gift.messages[idx] = g;
+      }
+    });
     if (params.has('style')) {
-      const style = cleanParam(params.get('style'), 40);
-      if (VALID_STYLES.includes(style)) cfg.animation.style = style;
+      const st = cleanParam(params.get('style'), 40);
+      if (VALID_STYLES.includes(st)) cfg.animation.style = st;
     }
-
     if (params.has('theme')) {
-      const theme = cleanParam(params.get('theme'), 40);
-      if (VALID_THEMES.includes(theme)) cfg.animation.theme = theme;
+      const th = cleanParam(params.get('theme'), 40);
+      if (VALID_THEMES.includes(th)) cfg.animation.theme = th;
     }
 
     return cfg;

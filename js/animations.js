@@ -4,6 +4,7 @@
   function createChristmasEngine(canvas, options = {}) {
     const ctx = canvas.getContext('2d');
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const isPreview = Boolean(options.isPreview);
 
     let config = options.config || window.ChristmasConfig.DEFAULT_CONFIG;
     let width = 0;
@@ -26,16 +27,16 @@
       return {
         style: config.animation?.style || 'magical-wonderland',
         snowfall: fx.snowfall !== false,
-        snowSpeed: Number(fx.snowSpeed ?? 1),
-        snowDensity: Number(fx.snowDensity ?? 1),
-        snowSize: Number(fx.snowSize ?? 1),
+        snowSpeed: Number(fx.snowSpeed ?? 0.9),
+        snowDensity: Number(fx.snowDensity ?? 1.0),
+        snowSize: Number(fx.snowSize ?? 1.0),
         particles: fx.particles !== false,
-        sparkleIntensity: Number(fx.sparkleIntensity ?? 0.8),
-        particleCount: Number(fx.particleCount ?? 1),
+        sparkleIntensity: Number(fx.sparkleIntensity ?? 0.9),
+        particleCount: Number(fx.particleCount ?? 1.0),
         treeLights: fx.treeLights !== false,
-        lightBrightness: Number(fx.lightBrightness ?? 1),
-        twinkleSpeed: Number(fx.twinkleSpeed ?? 1),
-        glowIntensity: Number(fx.glowIntensity ?? 0.85),
+        lightBrightness: Number(fx.lightBrightness ?? 1.05),
+        twinkleSpeed: Number(fx.twinkleSpeed ?? 0.9),
+        glowIntensity: Number(fx.glowIntensity ?? 1.0),
         confetti: fx.confetti !== false,
         primaryColor: fx.primaryColor || '#ffd97d',
         secondaryColor: fx.secondaryColor || '#ff5e6c'
@@ -49,6 +50,25 @@
       document.documentElement.style.setProperty('--anim-glow-strength', String(fx.glowIntensity));
       const twinkleSec = Math.max(0.8, 3.4 / Math.max(0.3, fx.twinkleSpeed));
       document.documentElement.style.setProperty('--anim-twinkle-duration', `${twinkleSec.toFixed(2)}s`);
+    }
+
+    function getTreeMetrics() {
+      if (isPreview) {
+        return {
+          baseX: width / 2,
+          baseY: height * 0.64,
+          treeHeight: height * 0.48,
+          maxRadius: Math.min(width * 0.24, height * 0.26)
+        };
+      }
+      // Strictly matches .tree-space in css/style.css so tree stays ABOVE greeting text
+      const treeSpaceBottom = width <= 560
+        ? Math.min(360, Math.max(290, height * 0.48))
+        : Math.min(450, Math.max(320, height * 0.54));
+      const baseY = treeSpaceBottom - 18;
+      const treeHeight = Math.min(baseY - 46, 300);
+      const maxRadius = Math.min(width * 0.28, 145);
+      return { baseX: width / 2, baseY, treeHeight, maxRadius };
     }
 
     function resize() {
@@ -65,18 +85,17 @@
     function initScene() {
       const fx = getEffects();
       applyCssVars(fx);
+      const metrics = getTreeMetrics();
 
-      // Stars
       const starCount = Math.min(120, Math.max(24, Math.floor((width * height) / 10000)));
       stars = Array.from({ length: starCount }, () => ({
         x: Math.random() * width,
-        y: Math.random() * height * 0.8,
+        y: Math.random() * height * 0.85,
         r: Math.random() * 1.4 + 0.35,
         phase: Math.random() * Math.PI * 2,
         speed: 0.7 + Math.random() * 1.8
       }));
 
-      // Snowflakes
       const baseSnow = fx.style === 'classic-snowfall' ? 110 : 65;
       const snowCount = Math.min(200, Math.max(15, Math.floor(baseSnow * fx.snowDensity)));
       snow = Array.from({ length: snowCount }, () => {
@@ -93,7 +112,6 @@
         };
       });
 
-      // Sparkles / Floating golden particles
       const baseSparkles = fx.style === 'sparkles-magic' ? 68 : fx.style === 'festive-celebration' ? 48 : 34;
       const sparkleTotal = Math.min(120, Math.max(10, Math.floor(baseSparkles * fx.particleCount)));
       sparkles = Array.from({ length: sparkleTotal }, () => ({
@@ -107,7 +125,6 @@
         useSecondary: Math.random() > 0.65
       }));
 
-      // Floating festive ornaments (used in Festive Christmas Celebration)
       const ornamentColors = [fx.primaryColor, fx.secondaryColor, '#58c4ff', '#2ec47b'];
       floatingOrnaments = Array.from({ length: 14 }, (_, i) => ({
         x: Math.random() * width,
@@ -118,18 +135,15 @@
         color: ornamentColors[i % ornamentColors.length]
       }));
 
-      // 3D Spiral Christmas Tree
       treeParticles = [];
-      const totalPoints = Math.min(520, Math.floor(380 * Math.max(0.6, fx.particleCount)));
-      const treeHeight = Math.min(height * 0.44, 320);
-      const maxRadius = Math.min(width * 0.28, 145);
+      const totalPoints = Math.min(520, Math.floor(400 * Math.max(0.6, fx.particleCount)));
       const festiveColors = [fx.secondaryColor, fx.primaryColor, '#58c4ff', '#2ec47b'];
 
       for (let i = 0; i < totalPoints; i++) {
         const t = i / totalPoints;
         const angle = t * Math.PI * 16;
-        const radius = (1 - t) * maxRadius;
-        const y = -t * treeHeight;
+        const radius = (1 - t) * metrics.maxRadius;
+        const y = -t * metrics.treeHeight;
 
         let type = 'leaf';
         let color = i % 3 === 0 ? '#1b8a5a' : '#2ec47b';
@@ -145,10 +159,7 @@
           size = fx.style === 'twinkling-lights' ? 3.5 : 2.9;
         }
 
-        treeParticles.push({
-          t, angle, radius, y, type, color, size,
-          phase: Math.random() * Math.PI * 2
-        });
+        treeParticles.push({ t, angle, radius, y, type, color, size, phase: Math.random() * Math.PI * 2 });
       }
     }
 
@@ -172,10 +183,7 @@
     }
 
     function drawTree(now, fx, dim) {
-      const baseX = width / 2;
-      const baseY = Math.min(height * 0.62, height - 90);
-      const treeHeight = Math.min(height * 0.44, 320);
-
+      const { baseX, baseY, treeHeight } = getTreeMetrics();
       if (!reducedMotionQuery.matches) rotation += 0.008;
 
       const projected = [];
@@ -214,7 +222,7 @@
       }
 
       const pulse = reducedMotionQuery.matches ? 1 : 1 + 0.08 * Math.sin(now * 0.004 * fx.twinkleSpeed);
-      drawStar(baseX, baseY - treeHeight - 10, 14 * pulse, 6 * pulse, fx.primaryColor, dim, fx.glowIntensity);
+      drawStar(baseX, baseY - treeHeight - 10, (isPreview ? 11 : 14) * pulse, (isPreview ? 5 : 6) * pulse, fx.primaryColor, dim, fx.glowIntensity);
     }
 
     function drawSnow(now, fx, dim) {
@@ -223,10 +231,7 @@
         if (!reducedMotionQuery.matches) {
           f.y += f.speedY;
           f.x += Math.sin(now * f.wobbleSpeed + f.phase) * f.wobbleAmp;
-          if (f.y > height + 10) {
-            f.y = -10;
-            f.x = Math.random() * width;
-          }
+          if (f.y > height + 10) { f.y = -10; f.x = Math.random() * width; }
         }
         ctx.fillStyle = `rgba(255, 255, 255, ${(f.alpha * dim).toFixed(2)})`;
         ctx.beginPath();
@@ -241,10 +246,7 @@
         if (!reducedMotionQuery.matches) {
           s.x += s.vx;
           s.y += s.vy;
-          if (s.y < -12) {
-            s.y = height + 12;
-            s.x = Math.random() * width;
-          }
+          if (s.y < -12) { s.y = height + 12; s.x = Math.random() * width; }
         }
         const tw = 0.4 + 0.6 * Math.abs(Math.sin(now * 0.0025 * fx.twinkleSpeed + s.phase));
         const color = s.useSecondary && fx.style === 'festive-celebration' ? fx.secondaryColor : fx.primaryColor;
@@ -266,10 +268,7 @@
         if (!reducedMotionQuery.matches) {
           o.y -= o.speedY;
           o.x += Math.sin(now * 0.001 + o.phase) * 0.35;
-          if (o.y < -20) {
-            o.y = height + 20;
-            o.x = Math.random() * width;
-          }
+          if (o.y < -20) { o.y = height + 20; o.x = Math.random() * width; }
         }
         ctx.save();
         ctx.globalAlpha = 0.55 * dim;
@@ -291,29 +290,33 @@
       for (let i = 0; i < 42; i++) {
         const angle = (Math.PI * 2 * i) / 42;
         const speed = 1 + Math.random() * 3.2;
-        fireworks.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          decay: 0.014 + Math.random() * 0.012,
-          size: 1.2 + Math.random() * 1.8,
-          color
-        });
+        fireworks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, decay: 0.014 + Math.random() * 0.012, size: 1.2 + Math.random() * 1.8, color });
       }
+    }
+
+    function triggerGiftCelebration() {
+      const fx = getEffects();
+      if (reducedMotionQuery.matches || !fx.confetti) return;
+      if (typeof window.confetti === 'function') {
+        try {
+          window.confetti({
+            particleCount: 80,
+            spread: 75,
+            origin: { y: 0.6 },
+            colors: [fx.primaryColor, fx.secondaryColor, '#2ec47b', '#fff6dc', '#70d6ff']
+          });
+          return;
+        } catch { /* fallback below */ }
+      }
+      launchFirework(width * 0.3, height * 0.28);
+      launchFirework(width * 0.7, height * 0.28);
     }
 
     function drawFireworks(fx) {
       for (let i = fireworks.length - 1; i >= 0; i--) {
         const f = fireworks[i];
-        f.x += f.vx;
-        f.y += f.vy;
-        f.vy += 0.04;
-        f.alpha -= f.decay;
-        if (f.alpha <= 0) {
-          fireworks.splice(i, 1);
-          continue;
-        }
+        f.x += f.vx; f.y += f.vy; f.vy += 0.04; f.alpha -= f.decay;
+        if (f.alpha <= 0) { fireworks.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = f.alpha;
         ctx.shadowColor = f.color;
@@ -331,7 +334,6 @@
       const fx = getEffects();
       const dim = isDimmed ? 0.35 : 1;
 
-      // Twinkling background stars
       for (const s of stars) {
         const tw = reducedMotionQuery.matches ? 0.7 : 0.3 + 0.7 * Math.abs(Math.sin(now * 0.001 * s.speed + s.phase));
         ctx.fillStyle = `rgba(255, 250, 235, ${(tw * 0.8 * dim).toFixed(2)})`;
@@ -353,48 +355,28 @@
     }
 
     function loop(now) {
-      if (isHidden) {
-        rafId = null;
-        return;
-      }
+      if (isHidden) { rafId = null; return; }
       render(now);
       rafId = requestAnimationFrame(loop);
     }
 
-    function start() {
-      if (rafId === null && !isHidden) rafId = requestAnimationFrame(loop);
-    }
-
-    function stop() {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    }
-
-    function updateConfig(newConfig) {
-      config = newConfig || config;
-      initScene();
-    }
+    function start() { if (rafId === null && !isHidden) rafId = requestAnimationFrame(loop); }
+    function stop() { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
 
     const onResize = () => resize();
-    const onVisibility = () => {
-      isHidden = document.hidden;
-      if (isHidden) stop();
-      else start();
-    };
+    const onVisibility = () => { isHidden = document.hidden; if (isHidden) stop(); else start(); };
 
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVisibility);
-
     resize();
     start();
 
     return {
-      updateConfig,
+      updateConfig: (newConfig) => { config = newConfig || config; initScene(); },
       replay: () => { rotation = 0; fireworks.length = 0; initScene(); },
       setDimmed: (val) => { isDimmed = Boolean(val); },
       launchFirework,
+      triggerGiftCelebration,
       destroy: () => {
         stop();
         window.removeEventListener('resize', onResize);
