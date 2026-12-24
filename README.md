@@ -3,9 +3,8 @@
 An interactive Midnight Christmas greeting website built with HTML5, CSS3, and Vanilla JavaScript, hosted on GitHub Pages.
 
 - **Live Website:** https://keprie123.github.io/merry-christmas-website/
-- **Customization Editor:** https://keprie123.github.io/merry-christmas-website/customize.html
 - **Repository:** https://github.com/keprie123/merry-christmas-website
-- **Background Music (YouTube):** https://www.youtube.com/watch?v=KbwIVRqOylk
+- **Background Music (YouTube):** https://youtu.be/x_eS79m3UYk
 
 ## Features
 - **Modular Animation System:** 5 distinct Christmas animation styles powered by a shared canvas engine (`js/animations.js`) with live controls (`js/animation-settings.js`):
