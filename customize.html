@@ -16,7 +16,7 @@
 
   <main class="editor-container">
     <p class="editor-notice">
-      Changes are saved locally in your browser using <code>localStorage</code>. To update the live GitHub Pages site for all visitors, use <strong>Export Configuration</strong> and update <code>js/config.js</code> in your repository.
+      Changes are saved locally in your browser using <code>localStorage</code>. Use <strong>Save &amp; Share Christmas Greeting</strong> to generate a unique personalized link you can send directly to anyone—they will see your exact message, names, and signature.
     </p>
 
     <!-- Live Animation Preview -->
@@ -39,7 +39,7 @@
             id="inputName"
             class="modal-input"
             maxlength="50"
-            placeholder="Keprie"
+            placeholder="John"
             autocomplete="name"
           />
           <span class="char-counter" id="inputNameCounter">0/50</span>
@@ -92,14 +92,14 @@
         </div>
 
         <div class="input-group">
-          <label for="giftSignature" class="input-label">Gift Sender Signature</label>
+          <label for="giftSignature" class="input-label">Gift Sender Signature (auto-generated from Sender Name)</label>
           <input type="text" id="giftSignature" class="modal-input" maxlength="80" />
         </div>
       </section>
 
       <!-- Button Labels & UI Text -->
       <section class="editor-card">
-        <h2 class="editor-section-title">3. Buttons & Navigation Text</h2>
+        <h2 class="editor-section-title">3. Buttons &amp; Navigation Text</h2>
 
         <div class="input-group">
           <label for="discoverButtonText" class="input-label">Surprise Button Text</label>
@@ -125,7 +125,7 @@
 
       <!-- Animation Styles & Festive Effects -->
       <section class="editor-card">
-        <h2 class="editor-section-title">4. Animation Style & Effects</h2>
+        <h2 class="editor-section-title">4. Animation Style &amp; Effects</h2>
 
         <div class="input-group">
           <label for="animationStyle" class="input-label">Animation Style</label>
@@ -175,10 +175,23 @@
       </section>
     </form>
 
+    <!-- Generated Shareable Link Panel -->
+    <section id="shareResultPanel" class="editor-card share-result-panel" aria-live="polite" hidden>
+      <h2 class="editor-section-title">🔗 Your Personalized Shareable Link</h2>
+      <p class="share-result-desc">Send this link to your recipient so they see your exact personalized Christmas greeting:</p>
+      <div class="share-url-row">
+        <input type="text" id="generatedShareUrl" class="modal-input share-url-input" readonly aria-label="Generated personalized link" />
+        <button type="button" id="copyShareUrlBtn" class="ghost-btn">🔗 Copy Link</button>
+        <button type="button" id="nativeShareBtn" class="ghost-btn">📤 Share</button>
+        <a id="openSharedPreviewBtn" class="ghost-btn" href="index.html">▶ Open Link</a>
+      </div>
+    </section>
+
     <p id="editorFeedback" class="editor-feedback" role="status" aria-live="polite"></p>
 
     <div class="editor-actions">
-      <button type="button" id="saveChangesBtn" class="cta-btn cta-btn--compact">💾 Save Changes</button>
+      <button type="button" id="saveAndShareBtn" class="cta-btn">✨ Save &amp; Share Christmas Greeting</button>
+      <button type="button" id="saveChangesBtn" class="ghost-btn">💾 Save Locally</button>
       <button type="button" id="previewGreetingBtn" class="ghost-btn">▶ Preview Greeting</button>
       <button type="button" id="previewGiftBtn" class="ghost-btn">🎁 Preview Gift</button>
       <button type="button" id="exportConfigBtn" class="ghost-btn">⬇ Export JSON</button>

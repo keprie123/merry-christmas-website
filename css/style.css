@@ -385,3 +385,27 @@ textarea:focus-visible {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .overlay #greeting, .overlay #subtitle, .overlay #fromLine, .overlay .stage-actions { opacity: 1; transform: none; }
 }
+/* Shareable Link Result Panel (customize.html) */
+.share-result-panel {
+  margin-top: 18px;
+  border-color: rgba(255, 224, 150, 0.55);
+}
+
+.share-result-desc {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+
+.share-url-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.share-url-input {
+  flex: 1 1 260px;
+  font-size: 0.84rem;
+}

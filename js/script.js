@@ -1,7 +1,9 @@
 (() => {
   'use strict';
 
-  const config = window.ChristmasConfig.loadConfig();
+  const C = window.ChristmasConfig;
+  // Priority: 1. URL parameters -> 2. localStorage -> 3. DEFAULT_CONFIG
+  const config = C.applyUrlParams(C.loadConfig());
   document.body.dataset.theme = config.animation.theme || 'midnight-navy';
 
   const canvas = document.getElementById('canvas');
@@ -40,7 +42,7 @@
 
   function applyConfigToDOM() {
     const recipient = (config.personal.recipientName || '').trim();
-    const sender = (config.personal.senderName || 'Keprie Lomi').trim();
+    const sender = (config.personal.senderName || C.DEFAULT_CONFIG.personal.senderName).trim();
 
     if (recipient) {
       recipientLineEl.textContent = `Dear ${recipient},`;
@@ -63,7 +65,7 @@
     cardHeadingEl.textContent = config.gift.title;
     cardSubtitleEl.textContent = config.gift.subtitle || '';
     cardSubtitleEl.hidden = !config.gift.subtitle;
-    cardSignatureEl.textContent = config.gift.signature || `${config.greeting.fromPrefix}${sender}`;
+    cardSignatureEl.textContent = config.gift.signature || C.formatAutoSignature(sender);
 
     if (config.gift.secondaryMessage) {
       cardSecondaryEl.textContent = config.gift.secondaryMessage;
@@ -181,15 +183,16 @@
     }, 650);
   });
 
-  // --- Sharing ---
-  function getBaseUrl() {
-    return `${window.location.origin}${window.location.pathname}`;
+  // --- Personalized Sharing ---
+  function getShareableUrl() {
+    const cleanBase = `${window.location.origin}${window.location.pathname}`;
+    return C.buildShareUrl(config, cleanBase);
   }
 
   function updateWhatsAppHref() {
     const recipient = (config.personal.recipientName || '').trim();
     const prefix = recipient ? `Merry Christmas ${recipient}! ` : '';
-    const text = encodeURIComponent(`${prefix}${config.share.message}\n${getBaseUrl()}`);
+    const text = encodeURIComponent(`${prefix}${config.share.message}\n${getShareableUrl()}`);
     whatsappShareBtn.href = `https://wa.me/?text=${text}`;
   }
   updateWhatsAppHref();
@@ -202,9 +205,9 @@
   }
 
   copyLinkBtn.addEventListener('click', async () => {
-    const url = getBaseUrl();
+    const url = getShareableUrl();
     try {
-      if (navigator.clipboard?.writeText) {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
         await navigator.clipboard.writeText(url);
       } else {
         const tmp = document.createElement('input');
@@ -214,7 +217,7 @@
         document.execCommand('copy');
         document.body.removeChild(tmp);
       }
-      showShareToast('Link copied!');
+      showShareToast('Personalized link copied!');
     } catch {
       showShareToast('Could not copy link');
     }

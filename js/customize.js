@@ -36,6 +36,14 @@
   const toggleConfetti = document.getElementById('toggleConfetti');
   const glowIntensity = document.getElementById('glowIntensity');
 
+  const shareResultPanel = document.getElementById('shareResultPanel');
+  const generatedShareUrl = document.getElementById('generatedShareUrl');
+  const copyShareUrlBtn = document.getElementById('copyShareUrlBtn');
+  const nativeShareBtn = document.getElementById('nativeShareBtn');
+  const openSharedPreviewBtn = document.getElementById('openSharedPreviewBtn');
+
+  let signatureManuallyEdited = false;
+
   const styleLabels = {
     'classic-tree': 'Classic Christmas Tree',
     'magical-snowfall': 'Magical Snowfall',
@@ -50,7 +58,7 @@
     feedback.textContent = msg;
     setTimeout(() => {
       if (feedback.textContent === msg) feedback.textContent = '';
-    }, 3200);
+    }, 3500);
   }
 
   function updateCounters() {
@@ -58,9 +66,14 @@
     giftMessageCounter.textContent = `${giftMessage.value.length}/500`;
   }
 
+  function getGreetingBaseUrl() {
+    const base = new URL('index.html', window.location.href);
+    return base.toString();
+  }
+
   function fillForm(cfg) {
     inputName.value = cfg.personal.recipientName || '';
-    senderName.value = cfg.personal.senderName || 'Keprie Lomi';
+    senderName.value = cfg.personal.senderName || C.DEFAULT_CONFIG.personal.senderName;
     greetingHeading.value = cfg.greeting.heading || '';
     greetingSubtitle.value = cfg.greeting.subtitle || '';
 
@@ -69,7 +82,8 @@
     giftMessage.value = cfg.gift.message || '';
     giftSecondary.value = cfg.gift.secondaryMessage || '';
     giftFinalWish.value = cfg.gift.finalWish || '';
-    giftSignature.value = cfg.gift.signature || '';
+    giftSignature.value = cfg.gift.signature || C.formatAutoSignature(senderName.value);
+    signatureManuallyEdited = false;
 
     discoverButtonText.value = cfg.greeting.discoverButtonText || '';
     giftHeading.value = cfg.greeting.giftHeading || '';
@@ -91,10 +105,16 @@
   }
 
   function readForm() {
+    const sender = senderName.value.trim() || C.DEFAULT_CONFIG.personal.senderName;
+    const autoSig = C.formatAutoSignature(sender);
+    const sig = signatureManuallyEdited
+      ? giftSignature.value.trim() || autoSig
+      : autoSig;
+
     return {
       personal: {
         recipientName: inputName.value.trim(),
-        senderName: senderName.value.trim() || 'Keprie Lomi'
+        senderName: sender
       },
       greeting: {
         ...current.greeting,
@@ -111,7 +131,7 @@
         message: giftMessage.value.trim() || C.DEFAULT_CONFIG.gift.message,
         secondaryMessage: giftSecondary.value.trim(),
         finalWish: giftFinalWish.value.trim(),
-        signature: giftSignature.value.trim() || C.DEFAULT_CONFIG.gift.signature
+        signature: sig
       },
       share: { ...current.share },
       animation: {
@@ -130,6 +150,29 @@
     };
   }
 
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const tmp = document.createElement('input');
+    tmp.value = text;
+    document.body.appendChild(tmp);
+    tmp.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(tmp);
+    return ok;
+  }
+
+  function showSharePanel(cfg) {
+    const shareUrl = C.buildShareUrl(cfg, getGreetingBaseUrl());
+    generatedShareUrl.value = shareUrl;
+    openSharedPreviewBtn.href = shareUrl;
+    shareResultPanel.hidden = false;
+    shareResultPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return shareUrl;
+  }
+
   fillForm(current);
   const previewEngine = window.createChristmasEngine(previewCanvas, { config: current });
 
@@ -139,6 +182,16 @@
     previewStyleLabel.textContent = styleLabels[current.animation.style] || 'Preview';
     previewEngine.updateConfig(current);
   }
+
+  senderName.addEventListener('input', () => {
+    if (!signatureManuallyEdited) {
+      giftSignature.value = C.formatAutoSignature(senderName.value);
+    }
+  });
+
+  giftSignature.addEventListener('input', () => {
+    signatureManuallyEdited = true;
+  });
 
   inputName.addEventListener('input', updateCounters);
   giftMessage.addEventListener('input', updateCounters);
@@ -154,6 +207,60 @@
     glowIntensity
   ].forEach((el) => el.addEventListener('input', syncPreview));
 
+  document.getElementById('saveAndShareBtn').addEventListener('click', () => {
+    current = readForm();
+    if (!signatureManuallyEdited) {
+      giftSignature.value = current.gift.signature;
+    }
+    C.saveConfig(current);
+    showSharePanel(current);
+    showFeedback('Personalized link generated! Copy or share it with your recipient ✨');
+  });
+
+  copyShareUrlBtn.addEventListener('click', async () => {
+    const url = generatedShareUrl.value;
+    if (!url) return;
+    try {
+      await copyTextToClipboard(url);
+      showFeedback('Personalized link copied to clipboard!');
+    } catch {
+      showFeedback('Could not copy link. Please select and copy it manually.');
+    }
+  });
+
+  nativeShareBtn.addEventListener('click', async () => {
+    const url = generatedShareUrl.value;
+    if (!url) return;
+
+    const recipient = current.personal.recipientName;
+    const sender = current.personal.senderName;
+    const shareText = recipient
+      ? `Merry Christmas, ${recipient}! ${sender} sent you a personalized Christmas greeting 🎄`
+      : `${sender} sent you a personalized Christmas greeting 🎄`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Merry Christmas — Personalized Greeting',
+          text: shareText,
+          url
+        });
+        showFeedback('Shared successfully!');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    // Fallback: copy to clipboard
+    try {
+      await copyTextToClipboard(url);
+      showFeedback('Native share unavailable — personalized link copied to clipboard!');
+    } catch {
+      showFeedback('Native share unavailable. Please copy the link above.');
+    }
+  });
+
   document.getElementById('saveChangesBtn').addEventListener('click', () => {
     current = readForm();
     C.saveConfig(current);
@@ -163,7 +270,7 @@
   document.getElementById('previewGreetingBtn').addEventListener('click', () => {
     current = readForm();
     C.saveConfig(current);
-    window.location.href = 'index.html';
+    window.location.href = C.buildShareUrl(current, getGreetingBaseUrl());
   });
 
   document.getElementById('previewGiftBtn').addEventListener('click', () => {
@@ -177,6 +284,7 @@
     current = C.resetConfig();
     fillForm(current);
     previewEngine.updateConfig(current);
+    shareResultPanel.hidden = true;
     showFeedback('Reset to default settings.');
   });
 
