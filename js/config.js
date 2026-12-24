@@ -104,6 +104,45 @@
     return { valid: true, config: merged };
   }
 
+  function buildShareUrl(cfg, baseUrl) {
+    const url = new URL(baseUrl);
+    const sender = (cfg.personal.senderName || '').trim();
+    const recipient = (cfg.personal.recipientName || '').trim();
+    const subtitle = (cfg.greeting.subtitle || '').trim();
+    const giftMsg = (cfg.gift.message || '').trim();
+    const style = (cfg.animation.style || '').trim();
+
+    if (recipient) url.searchParams.set('to', recipient);
+    if (sender) url.searchParams.set('from', sender);
+    if (subtitle && subtitle !== DEFAULT_CONFIG.greeting.subtitle) {
+      url.searchParams.set('sub', subtitle);
+    }
+    if (giftMsg && giftMsg !== DEFAULT_CONFIG.gift.message) {
+      url.searchParams.set('msg', giftMsg);
+    }
+    if (style && style !== DEFAULT_CONFIG.animation.style) {
+      url.searchParams.set('style', style);
+    }
+    return url.toString();
+  }
+
+  function applyUrlParams(cfg) {
+    const params = new URLSearchParams(window.location.search);
+    const out = deepClone(cfg);
+
+    if (params.has('to')) out.personal.recipientName = params.get('to').slice(0, 50);
+    if (params.has('from')) {
+      const f = params.get('from').slice(0, 50);
+      out.personal.senderName = f;
+      out.gift.signature = `— From ${f}`;
+    }
+    if (params.has('sub')) out.greeting.subtitle = params.get('sub').slice(0, 200);
+    if (params.has('msg')) out.gift.message = params.get('msg').slice(0, 500);
+    if (params.has('style')) out.animation.style = params.get('style');
+
+    return out;
+  }
+
   window.ChristmasConfig = {
     STORAGE_KEY,
     DEFAULT_CONFIG,
@@ -112,6 +151,8 @@
     loadConfig,
     saveConfig,
     resetConfig,
-    validateImportedConfig
+    validateImportedConfig,
+    buildShareUrl,
+    applyUrlParams
   };
 })();
